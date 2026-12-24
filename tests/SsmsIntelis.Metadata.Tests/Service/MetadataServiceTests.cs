@@ -308,6 +308,7 @@ namespace SsmsIntelis.Metadata.Tests.Service
     }
 
     [Trait("Category", "Sql")]
+    [Collection(SsmsIntelis.Metadata.Tests.AwCollection.Name)]
     public class MetadataServiceIntegrationTests
     {
         [Tests.Loading.SqlFact]

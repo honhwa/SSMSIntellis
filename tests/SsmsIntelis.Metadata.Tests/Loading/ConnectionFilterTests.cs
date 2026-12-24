@@ -3,6 +3,7 @@ using Xunit;
 
 namespace SsmsIntelis.Metadata.Tests.Loading
 {
+    [Collection(SsmsIntelis.Metadata.Tests.AwCollection.Name)]
     public class ConnectionFilterTests
     {
         [Theory]

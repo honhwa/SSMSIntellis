@@ -23,6 +23,7 @@ namespace SsmsIntelis.Metadata.Tests.Loading
     }
 
     [Trait("Category", "Sql")]
+    [Collection(SsmsIntelis.Metadata.Tests.AwCollection.Name)]
     public class LoaderIntegrationTests
     {
         private readonly ITestOutputHelper _out;

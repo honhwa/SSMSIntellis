@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011"
     xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="SsmsIntelis.7c1d5e9a-3f2b-4a86-b0d4-5e2c8f6a91d3" Version="0.0.11" Language="en-US" Publisher="SSMSIntellis" />
+    <Identity Id="SsmsIntelis.7c1d5e9a-3f2b-4a86-b0d4-5e2c8f6a91d3" Version="0.0.12" Language="en-US" Publisher="SSMSIntellis" />
     <DisplayName>SSMSIntellis</DisplayName>
     <Description>Fast, local T-SQL IntelliSense for SSMS 22.3+: context-aware suggestions, join conditions, cross-database names, snippets, expansions and most-picked-first ranking.</Description>
   </Metadata>

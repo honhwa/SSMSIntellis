@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.12 (2026-12-24)
+
+### Fixed
+- `DEFAULT` was missing for some procedure parameters when an earlier parameter name started with the last one's name (for example `@IdCustomer` before `@Id`). The last parameter is now matched by its whole name.
+
 ## 0.0.11 (2026-12-24)
 
 First public preview build. Requires SSMS 22.3 or later.

@@ -21,6 +21,13 @@ namespace SsmsIntelis.Metadata.Loading
         private const string TtJoin = " LEFT JOIN sys.table_types tt ON tt.type_table_object_id = o.object_id ";
         // Characters kept after the last parameter's name: its type, default and a comment (a longer default is cut; the parser is tolerant).
         private const int TailChars = 400;
+
+        // Whole-name match: the name followed by a character that ends a parameter name, so @Id does not match @IdCustomer.
+        // A class of terminators (not "not an identifier char") because names may contain non-ASCII letters (č, ž, ...).
+        // Wildcards in the name are escaped: [ _ % are literal in parameter names but special in PATINDEX.
+        private const string LastParamPattern =
+            "N'%' + REPLACE(REPLACE(REPLACE(lp.name, N'[', N'[[]'), N'_', N'[_]'), N'%', N'[%]') + " +
+            "N'[ ,=();/' + NCHAR(9) + NCHAR(10) + NCHAR(13) + N'-]%'";
         private const string ParamTypes = "'P','PC','FN','FS','IF','TF','FT','AF'";
 
         /// <summary>Builds the full batch. <paramref name="faultSets"/> is a test hook: those sets raise a runtime error instead of querying.</summary>
@@ -81,7 +88,7 @@ namespace SsmsIntelis.Metadata.Loading
                 "JOIN sys.objects o ON o.object_id = p.object_id " +
                 (parameterText
                     ? "LEFT JOIN sys.sql_modules m ON m.object_id = p.object_id AND p.parameter_id = 1 " +
-                      "OUTER APPLY (SELECT TOP (1) CHARINDEX(lp.name, m.definition) AS pos FROM sys.parameters lp " +
+                      "OUTER APPLY (SELECT TOP (1) PATINDEX(" + LastParamPattern + ", m.definition) AS pos FROM sys.parameters lp " +
                       "WHERE m.object_id IS NOT NULL AND lp.object_id = p.object_id ORDER BY lp.parameter_id DESC) hc "
                     : "") +
                 "WHERE p.parameter_id > 0 AND o.is_ms_shipped = 0 AND o.type IN (" + ParamTypes + ")");

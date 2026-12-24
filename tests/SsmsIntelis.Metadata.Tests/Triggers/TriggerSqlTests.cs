@@ -10,6 +10,7 @@ using Xunit;
 namespace SsmsIntelis.Metadata.Tests.Triggers
 {
     [Trait("Category", "Sql")]
+    [Collection(SsmsIntelis.Metadata.Tests.AwCollection.Name)]
     public class TriggerSqlTests
     {
         private static void Exec(System.Data.Common.DbConnection c, string sql)
