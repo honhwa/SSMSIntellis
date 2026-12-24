@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- Tools > SSMS Intelis. SSMS-001: Write diagnostics. PH4-USAGE-B: Clear usage history (no key binding). SSMS-002/D-027: Refresh suggestions (Ctrl+Shift+Alt+D), Enable suggestions (Ctrl+Shift+Alt+E; Ctrl+K, Ctrl+Q is a saved user shortcut on the owner machine (J1), Ctrl+Shift+Alt+P is Edit.PasteParameterTip, Ctrl+Shift+Alt+O is File.OpenFolder). Not SQL Prompt's Ctrl+Shift+D/P; VS defaults own Ctrl+Alt+D (Disassembly) and Ctrl+Alt+P (Attach to Process). -->
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidIntelisPackage">
+    <Menus>
+      <Menu guid="guidIntelisCmdSet" id="IntelisSubMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidIntelisCmdSet" id="ToolsGroup" />
+        <Strings>
+          <ButtonText>SSMSIntellis</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidIntelisCmdSet" id="ToolsGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+      <Group guid="guidIntelisCmdSet" id="IntelisGroup" priority="0x0100">
+        <Parent guid="guidIntelisCmdSet" id="IntelisSubMenu" />
+      </Group>
+      <Group guid="guidIntelisCmdSet" id="DiagnosticsGroup" priority="0x0900">
+        <Parent guid="guidIntelisCmdSet" id="IntelisSubMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidIntelisCmdSet" id="CmdRefreshSuggestions" priority="0x0100" type="Button">
+        <Parent guid="guidIntelisCmdSet" id="IntelisGroup" />
+        <Strings>
+          <ButtonText>Refresh suggestions</ButtonText>
+          <CanonicalName>.SsmsIntelis.RefreshSuggestions</CanonicalName>
+          <LocCanonicalName>.SsmsIntelis.RefreshSuggestions</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidIntelisCmdSet" id="CmdToggleSuggestions" priority="0x0200" type="Button">
+        <Parent guid="guidIntelisCmdSet" id="IntelisGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings>
+          <ButtonText>Enable suggestions</ButtonText>
+          <CanonicalName>.SsmsIntelis.EnableSuggestions</CanonicalName>
+          <LocCanonicalName>.SsmsIntelis.EnableSuggestions</LocCanonicalName>
+        </Strings>
+      </Button>
+      <Button guid="guidIntelisCmdSet" id="CmdWriteDiagnostics" priority="0x0100" type="Button">
+        <Parent guid="guidIntelisCmdSet" id="DiagnosticsGroup" />
+        <Strings>
+          <ButtonText>Write diagnostics</ButtonText>
+        </Strings>
+      </Button>
+      <Button guid="guidIntelisCmdSet" id="CmdClearUsage" priority="0x0200" type="Button">
+        <Parent guid="guidIntelisCmdSet" id="DiagnosticsGroup" />
+        <Strings>
+          <ButtonText>Clear usage history</ButtonText>
+          <CanonicalName>.SsmsIntelis.ClearUsageHistory</CanonicalName>
+          <LocCanonicalName>.SsmsIntelis.ClearUsageHistory</LocCanonicalName>
+        </Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <!-- Global scope: the SSMS query editor has no public editor-scope GUID; the handlers act on the focused query window only. -->
+  <KeyBindings>
+    <KeyBinding guid="guidIntelisCmdSet" id="CmdRefreshSuggestions" editor="guidVSStd97" key1="D" mod1="Control Shift Alt" />
+    <KeyBinding guid="guidIntelisCmdSet" id="CmdToggleSuggestions" editor="guidVSStd97" key1="E" mod1="Control Shift Alt" />
+  </KeyBindings>
+
+  <Symbols>
+    <GuidSymbol name="guidIntelisPackage" value="{6f3b2c1e-8d4a-4b7e-9c52-1a7e3d9f0b64}" />
+    <GuidSymbol name="guidIntelisCmdSet" value="{b2e8c4a1-6d3f-4e97-8a15-c0f9d2e7b358}">
+      <IDSymbol name="ToolsGroup" value="0x1000" />
+      <IDSymbol name="IntelisSubMenu" value="0x1100" />
+      <IDSymbol name="IntelisGroup" value="0x1200" />
+      <IDSymbol name="DiagnosticsGroup" value="0x1300" />
+      <IDSymbol name="CmdWriteDiagnostics" value="0x0100" />
+      <IDSymbol name="CmdRefreshSuggestions" value="0x0110" />
+      <IDSymbol name="CmdToggleSuggestions" value="0x0120" />
+      <IDSymbol name="CmdClearUsage" value="0x0130" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

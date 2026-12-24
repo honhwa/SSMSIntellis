@@ -1,6 +1,16 @@
-# SSMS Intelis user guide
+# SSMSIntellis user guide
 
 Minimum version: SSMS 22.3.
+
+## Install
+
+1. Close SSMS.
+2. Check that the file is unchanged. The `.sha256` file next to the VSIX holds the expected checksum. In PowerShell:
+   `(Get-FileHash .\SSMSIntellis-<version>.vsix -Algorithm SHA256).Hash`
+   The result must match the first word in `SSMSIntellis-<version>.vsix.sha256`. If it doesn't, don't install the file.
+3. Double-click the VSIX and follow the installer.
+
+SSMSIntellis connects only to the servers your query windows use, with the same login and encryption settings, and only reads system catalog views. It sends nothing anywhere else.
 
 ## Shortcuts
 
@@ -10,7 +20,7 @@ Minimum version: SSMS 22.3.
 | Refresh suggestions | Ctrl+Shift+Alt+D |
 | Enable/disable suggestions | Ctrl+Shift+Alt+E |
 
-Both commands are also under Tools > SSMS Intelis, with Write diagnostics and Clear usage history.
+Both commands are also under Tools > SSMSIntellis, with Write diagnostics and Clear usage history.
 
 If a shortcut does not work, a saved user shortcut may own it. Reassign it under Tools > Options > Environment > Keyboard. The log line `chord-conflict` names the owner.
 
@@ -99,8 +109,8 @@ Tables, views, functions, procedures and columns you pick often from the list mo
 - **What counts:** only items you commit from the list (Tab, Enter, double click). Closing the list counts nothing. Keywords and snippets do not count.
 - **Scope:** counts are kept per server and database. A pick in one database does not change the order in another.
 - **Decay:** older picks count less. A pick loses half its weight every 14 days.
-- **Option:** Tools > Options > SSMS Intelis > General > Behavior > Rank most picked first (on by default).
-- **Clear:** Tools > SSMS Intelis > Clear usage history removes all counts for all servers and databases, after a confirmation.
+- **Option:** Tools > Options > SSMSIntellis > General > Behavior > Rank most picked first (on by default).
+- **Clear:** Tools > SSMSIntellis > Clear usage history removes all counts for all servers and databases, after a confirmation.
 - **Privacy:** only object and column names and their counts are stored, never query text. The files are in `%LOCALAPPDATA%\SsmsIntelis\usage`.
 
 ## Uppercase keywords
@@ -110,11 +120,11 @@ Type `select` and a space, and it becomes `SELECT `. The same works for `from`, 
 - **When:** when you type a space, `(`, `;`, `,` or `)` right after the word, or press Enter while no list is open.
 - **What:** only reserved keywords. Names such as `name`, `type` or `date`, data types, `[bracketed]` names, `dbo.select`, `@select`, strings and comments stay as typed.
 - **Undo:** Ctrl+Z first gives back the lower-case word, then undoes your typing.
-- **Option:** Tools > Options > SSMS Intelis > General > Behavior > Uppercase keywords (on by default).
+- **Option:** Tools > Options > SSMSIntellis > General > Behavior > Uppercase keywords (on by default).
 
 ## Options
 
-Find these under Tools > Options > SSMS Intelis > General. Connection options apply after a restart.
+Find these under Tools > Options > SSMSIntellis > General. Connection options apply after a restart.
 
 ### Behavior
 
@@ -160,8 +170,8 @@ Find these under Tools > Options > SSMS Intelis > General. Connection options ap
 | Option | Description | Default |
 |---|---|---|
 | Enable snippets | Offer snippets (for example `ssf` + Tab). | On |
-| User snippet folder | Folder with your `*.json` snippet files. Empty = `%LOCALAPPDATA%\SsmsIntelis\Snippets`. Never created by SSMS Intelis. | Empty |
-| Team snippet folder | Shared folder with `*.json` snippet files. User snippets win on the same name. | Empty (none) |
+| User snippet folder | Folder with your `*.json` snippet files. Empty = `%LOCALAPPDATA%\SsmsIntelis\Snippets`. Never created by SSMSIntellis. | Empty |
+| Team snippet folder | Shared folder with `*.json` snippet files. User snippets win on the same name. Use a folder only trusted people can change: its snippet text goes into your scripts. | Empty (none) |
 
 ### Cross-database
 

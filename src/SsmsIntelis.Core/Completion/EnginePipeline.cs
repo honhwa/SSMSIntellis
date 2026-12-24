@@ -36,7 +36,7 @@ namespace SsmsIntelis.Core.Completion
                     provider.Collect();
                     CompletionItem[] items = ranker.Finish(catalog?.DefaultSchema, context.FilterIsBracketed, provider);
                     items = provider.AttachSnippetPlans(items);
-                    return new CompletionResult(context, items);
+                    return new CompletionResult(context, items, ranker.Capped);
                 }
             }
             finally

@@ -29,6 +29,12 @@ namespace SsmsIntelis.Metadata.Loading
         /// <summary>TrustServerCertificate flag.</summary>
         public bool TrustServerCertificate { get; set; }
 
+        /// <summary>Encrypt = Strict, as chosen in SSMS: wins over <see cref="Encrypt"/> and <see cref="TrustServerCertificate"/>.</summary>
+        public bool StrictEncrypt { get; set; }
+
+        /// <summary>Host name expected in the server certificate; null or empty = the server name.</summary>
+        public string? HostNameInCertificate { get; set; }
+
         /// <summary>Login timeout in seconds.</summary>
         public int ConnectTimeoutSeconds { get; set; } = 15;
 
@@ -48,12 +54,14 @@ namespace SsmsIntelis.Metadata.Loading
             {
                 DataSource = o.Server,
                 InitialCatalog = o.Database,
-                ApplicationName = "SSMS Intelis",
+                ApplicationName = "SSMSIntellis",
                 Pooling = true,
-                Encrypt = o.Encrypt,
-                TrustServerCertificate = o.TrustServerCertificate,
+                // Same security as the query window: Strict stays Strict (always validates the certificate).
+                Encrypt = o.StrictEncrypt ? SqlConnectionEncryptOption.Strict : o.Encrypt ? SqlConnectionEncryptOption.Mandatory : SqlConnectionEncryptOption.Optional,
+                TrustServerCertificate = !o.StrictEncrypt && o.TrustServerCertificate,
                 ConnectTimeout = o.ConnectTimeoutSeconds,
             };
+            if (!string.IsNullOrEmpty(o.HostNameInCertificate)) b.HostNameInCertificate = o.HostNameInCertificate;
             if (o.UseWindowsAuth) b.IntegratedSecurity = true;
             return b.ConnectionString;
         }

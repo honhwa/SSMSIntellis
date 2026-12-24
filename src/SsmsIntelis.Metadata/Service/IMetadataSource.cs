@@ -16,8 +16,15 @@ namespace SsmsIntelis.Metadata.Service
         Task<ChangeStamp?> ProbeStampAsync(DbConnection connection, CancellationToken ct, int knownColumnCount);
     }
 
+    /// <summary>Optional: a source that can load without procedure header text (quick first pass, then a full load).</summary>
+    public interface IQuickMetadataSource
+    {
+        /// <summary>Loads everything except procedure header text (parameter defaults then come only from has_default_value).</summary>
+        Task<LoadResult> LoadQuickAsync(DbConnection connection, CancellationToken ct);
+    }
+
     /// <summary>Production source backed by <see cref="MetadataLoader"/>.</summary>
-    public sealed class LoaderSource : IMetadataSource
+    public sealed class LoaderSource : IMetadataSource, IQuickMetadataSource
     {
         private readonly MetadataLoader _loader;
 
@@ -26,6 +33,9 @@ namespace SsmsIntelis.Metadata.Service
 
         /// <inheritdoc />
         public Task<LoadResult> LoadAsync(DbConnection connection, CancellationToken ct) => _loader.LoadAsync(connection, ct);
+
+        /// <inheritdoc />
+        public Task<LoadResult> LoadQuickAsync(DbConnection connection, CancellationToken ct) => _loader.LoadAsync(connection, ct, parameterText: false);
 
         /// <inheritdoc />
         public Task<ChangeStamp?> ProbeStampAsync(DbConnection connection, CancellationToken ct, int knownColumnCount) =>

@@ -306,18 +306,24 @@ namespace SsmsIntelis.Metadata.Service
             bool noAccess = false;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             long connectMs = -1;
-            Log("metadata-load-start\tdb=" + key.Database + "\trun=" + id);
+            // Nothing to show yet (no memory, no disk snapshot): a quick pass without procedure text first, the full pass right after.
+            var quickSource = _source as IQuickMetadataSource;
+            bool quick;
+            lock (st) quick = quickSource != null && Volatile.Read(ref st.Current) == null && st.Pending == null; // pending: held while a list is open
+            Log("metadata-load-start\tdb=" + key.Database + "\trun=" + id + "\tpass=" + (quick ? "quick" : "full"));
             try
             {
                 conn = await factory(cts.Token).ConfigureAwait(false);
                 if (conn != null && conn.State != System.Data.ConnectionState.Open) await conn.OpenAsync(cts.Token).ConfigureAwait(false);
                 connectMs = sw.ElapsedMilliseconds;
-                result = await _source.LoadAsync(conn!, cts.Token).ConfigureAwait(false);
+                result = quick
+                    ? await quickSource!.LoadQuickAsync(conn!, cts.Token).ConfigureAwait(false)
+                    : await _source.LoadAsync(conn!, cts.Token).ConfigureAwait(false);
             }
             catch (Exception e) { Log("load failed: db=" + key.Database + " " + e.GetType().Name + ": " + e.Message); noAccess = IsNoAccess(e); }
             finally { try { conn?.Dispose(); } catch (Exception) { } }
             // Timing evidence for slow loads: names and counts only, never query text.
-            Log("metadata-load\tdb=" + key.Database + "\trun=" + id + "\tconnectMs=" + connectMs + "\tqueryMs=" + (long)(result?.Elapsed.TotalMilliseconds ?? -1)
+            Log("metadata-load\tdb=" + key.Database + "\trun=" + id + "\tpass=" + (quick ? "quick" : "full") + "\tconnectMs=" + connectMs + "\tqueryMs=" + (long)(result?.Elapsed.TotalMilliseconds ?? -1)
                 + "\ttotalMs=" + sw.ElapsedMilliseconds + "\tstatus=" + (result?.Status.ToString() ?? (cts.IsCancellationRequested ? "Cancelled" : "Failed"))
                 + "\tobjects=" + (result?.Snapshot?.Objects.Count ?? -1));
 
@@ -342,7 +348,11 @@ namespace SsmsIntelis.Metadata.Service
             var status = result?.Status ?? LoadStatus.Failed;
             var snap = result?.Snapshot;
             if (status == LoadStatus.Failed || snap == null) Raise(key, LoadStatus.Failed);
-            else Accept(st, key, snap, status, result!.ServerStamp ?? snap.Stamp, fromDisk: false);
+            else
+            {
+                Accept(st, key, snap, status, result!.ServerStamp ?? snap.Stamp, fromDisk: false);
+                if (quick) rerun = true; // parameter defaults come with the full pass
+            }
             if (rerun) StartLoad(st, key, cancelRunning: false, rerunIfBusy: false);
         }
 

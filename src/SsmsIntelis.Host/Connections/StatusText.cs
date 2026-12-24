@@ -4,7 +4,7 @@ namespace SsmsIntelis.Host.Connections
     public static class StatusText
     {
         /// <summary>Prefix of every status text.</summary>
-        public const string Prefix = "Intelis: ";
+        public const string Prefix = "SSMSIntellis: ";
 
         /// <summary>Text for <paramref name="status"/>; "off" when suggestions are disabled (P-22).</summary>
         public static string For(ConnectionStatus? status, bool enabled)

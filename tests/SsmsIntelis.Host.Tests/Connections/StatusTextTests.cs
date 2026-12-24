@@ -9,19 +9,19 @@ namespace SsmsIntelis.Host.Tests.Connections
         [Fact]
         public void Texts()
         {
-            Assert.Equal("Intelis: ready (12 objects)", StatusText.For(ConnectionStatus.Ready(12), true));
-            Assert.Equal("Intelis: loading\u2026", StatusText.For(ConnectionStatus.Loading, true));
-            Assert.Equal("Intelis: script-only \u2013 filtered", StatusText.For(ConnectionStatus.ScriptLocal("filtered"), true));
-            Assert.Equal("Intelis: script-only \u2013 login failed", StatusText.For(ConnectionStatus.Failed("login failed"), true));
-            Assert.Equal("Intelis: not connected", StatusText.For(ConnectionStatus.NotConnected, true));
-            Assert.Equal("Intelis: not connected", StatusText.For(null, true));
+            Assert.Equal("SSMSIntellis: ready (12 objects)", StatusText.For(ConnectionStatus.Ready(12), true));
+            Assert.Equal("SSMSIntellis: loading\u2026", StatusText.For(ConnectionStatus.Loading, true));
+            Assert.Equal("SSMSIntellis: script-only \u2013 filtered", StatusText.For(ConnectionStatus.ScriptLocal("filtered"), true));
+            Assert.Equal("SSMSIntellis: script-only \u2013 login failed", StatusText.For(ConnectionStatus.Failed("login failed"), true));
+            Assert.Equal("SSMSIntellis: not connected", StatusText.For(ConnectionStatus.NotConnected, true));
+            Assert.Equal("SSMSIntellis: not connected", StatusText.For(null, true));
         }
 
         [Fact]
         public void Disabled_is_off_whatever_the_status()
         {
-            Assert.Equal("Intelis: off", StatusText.For(ConnectionStatus.Ready(3), false));
-            Assert.Equal("Intelis: off", StatusText.For(null, false));
+            Assert.Equal("SSMSIntellis: off", StatusText.For(ConnectionStatus.Ready(3), false));
+            Assert.Equal("SSMSIntellis: off", StatusText.For(null, false));
         }
 
         [Fact]

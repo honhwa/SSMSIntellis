@@ -12,13 +12,25 @@ namespace SsmsIntelis.Host.Completion
         public static PresentedList Empty { get; } = new PresentedList(CompletionContext.None, new PresentedItem[0], string.Empty);
 
         /// <summary>Creates a list.</summary>
-        public PresentedList(CompletionContext context, IReadOnlyList<PresentedItem> items, string typed, IReadOnlyList<PresentedItem>? pool = null)
+        public PresentedList(CompletionContext context, IReadOnlyList<PresentedItem> items, string typed, IReadOnlyList<PresentedItem>? pool = null,
+            bool capped = false, string? computed = null)
         {
             Context = context;
             Items = items;
             Typed = typed;
             Pool = pool ?? items;
+            Capped = capped;
+            Computed = computed ?? typed;
         }
+
+        /// <summary>The filter the engine computed <see cref="Pool"/> for (kept by refilters, unlike <see cref="Typed"/>).</summary>
+        public string Computed { get; }
+
+        /// <summary>
+        /// The engine kept only MaxItems of more matches: <see cref="Pool"/> is incomplete, so a changed filter needs a fresh
+        /// computation (see <see cref="CompletionController.NeedsRecompute"/>), not a refilter.
+        /// </summary>
+        public bool Capped { get; }
 
         /// <summary>The analysis context the list belongs to.</summary>
         public CompletionContext Context { get; }

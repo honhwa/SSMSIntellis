@@ -48,6 +48,10 @@ namespace SsmsIntelis.Host.Connections
         public bool Encrypt { get; set; } = true;
         /// <summary>TrustServerCertificate flag.</summary>
         public bool TrustServerCertificate { get; set; }
+        /// <summary>Encrypt = Strict (TDS 8): the certificate is always validated, TrustServerCertificate is ignored.</summary>
+        public bool StrictEncrypt { get; set; }
+        /// <summary>Host name expected in the server certificate; null = the server name.</summary>
+        public string? HostNameInCertificate { get; set; }
         /// <summary>Explicit connected state; null = unknown.</summary>
         public bool? IsConnected { get; set; }
         /// <summary>True when the fact is a disconnect event.</summary>

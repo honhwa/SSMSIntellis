@@ -4,5 +4,8 @@
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
     <SsmsRefDir Condition="'$(SsmsRefDir)' == ''">C:\SsmsRef\22.3.3\</SsmsRefDir>
+    <!-- The GitHub repo uses SHA-256 object IDs, which SourceLink rejects as commit hashes; source link is not used. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 </Project>

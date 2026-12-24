@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace SsmsIntelis.Metadata.Loading
@@ -10,7 +10,7 @@ namespace SsmsIntelis.Metadata.Loading
     public static class ParameterHeaderParser
     {
         /// <summary>Maximum definition prefix the loader fetches; parameters declared beyond it fall back to has_default_value.</summary>
-        public const int HeaderChars = 8000;
+        public const int HeaderChars = 4000;
 
         /// <summary>Parameter name (with @, case-insensitive) to "declares a default". Null when the header cannot be parsed.</summary>
         public static Dictionary<string, bool>? Parse(string? header)

@@ -13,6 +13,7 @@ namespace SsmsIntelis.Core.Matching
         private readonly int _capacity;
         private readonly IComparer<T>? _tieBreak;
         private int _count;
+        private bool _overflowed;
 
         /// <summary>Creates a collector for the best <paramref name="capacity"/> entries.</summary>
         /// <param name="capacity">K; values below 1 keep nothing.</param>
@@ -27,6 +28,9 @@ namespace SsmsIntelis.Core.Matching
 
         /// <summary>Number of entries currently held.</summary>
         public int Count => _count;
+
+        /// <summary>True once an entry was offered while full (dropped or displaced): the kept set is not everything offered.</summary>
+        public bool Overflowed => _overflowed;
 
         /// <summary>Offers an entry; O(log K), no allocation.</summary>
         /// <param name="score">Score; higher is better.</param>
@@ -46,6 +50,7 @@ namespace SsmsIntelis.Core.Matching
                 return;
             }
 
+            _overflowed = true;
             // Root is the worst kept entry.
             if (Worse(score, payload, _heap![0].Score, _heap![0].Payload) || !Better(score, payload, _heap![0].Score, _heap![0].Payload))
             {
@@ -91,6 +96,7 @@ namespace SsmsIntelis.Core.Matching
             var h = _heap;
             _heap = null;
             _count = 0;
+            _overflowed = false;
             if (h != null && h.Length > 0)
             {
                 ArrayPool<(int Score, T Payload)>.Shared.Return(h, clearArray: true);

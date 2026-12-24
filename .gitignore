@@ -10,6 +10,8 @@ TestResults/
 # Packaged extensions (shipped as release assets, not source)
 dist/
 *.vsix
+# The rule above also matches the project folder on Windows (case-insensitive); keep the project.
+!/src/SsmsIntelis.Vsix/
 
 # Visual Studio
 .vs/

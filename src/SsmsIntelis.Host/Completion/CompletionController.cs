@@ -122,7 +122,7 @@ namespace SsmsIntelis.Host.Completion
                 CompletionResult r = CompletionEngine.GetCompletions(_doc!, caret, catalog, o);
                 string filter = r.Context.Filter ?? string.Empty;
                 PresentedItem[] pool = ItemPresenter.Present(r.Items, filter);
-                return new PresentedList(r.Context, Visible(pool, filter), filter, pool);
+                return new PresentedList(r.Context, Visible(pool, filter), filter, pool, r.Capped, filter);
             }
             catch (Exception ex)
             {
@@ -171,14 +171,32 @@ namespace SsmsIntelis.Host.Completion
         private static bool StartsWith(MultiPartName? name, string db) =>
             name != null && name.Count > 0 && string.Equals(name.Parts[0], db, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>Re-ranks an existing list for new typed text without re-analysis (D-021.2: score, then Core order).</summary>
+        /// <summary>
+        /// True when the pool cannot answer <paramref name="typed"/>, so the view must recompute:
+        /// <list type="bullet">
+        /// <item>typed no longer extends the filter the pool was computed for (backspace after a recompute for a longer word:
+        /// the pool holds only matches of the longer word);</item>
+        /// <item>the pool was capped at MaxItems and typed differs from its filter (a database name after "JOIN " in a
+        /// 1,300-object database was beyond the cap).</item>
+        /// </list>
+        /// </summary>
+        public static bool NeedsRecompute(PresentedList list, string typed)
+        {
+            if (list == null) return false;
+            typed = (typed ?? string.Empty).TrimStart('[', '"');
+            if (typed.Length == 0) return false; // word deleted: no list pops up again
+            if (!typed.StartsWith(list.Computed.TrimStart('[', '"'), StringComparison.OrdinalIgnoreCase)) return true;
+            return list.Capped && !string.Equals(typed, list.Computed.TrimStart('[', '"'), StringComparison.Ordinal);
+        }
+
+        /// <summary>Re-ranks an existing list for new typed text without re-analysis (D-021.2: score, then Core order). Complete only when the list is not capped.</summary>
         public PresentedList Refilter(PresentedList list, string typed)
         {
             try
             {
                 typed = typed ?? string.Empty;
                 // A number has no completion context in the engine either (F3): no rows, so nothing can be committed.
-                if (Policy.TriggerPolicy.IsNumericWord(typed)) return new PresentedList(list.Context, new PresentedItem[0], typed, list.Pool);
+                if (Policy.TriggerPolicy.IsNumericWord(typed)) return new PresentedList(list.Context, new PresentedItem[0], typed, list.Pool, list.Capped, list.Computed);
                 IReadOnlyList<PresentedItem> src = list.Pool;
                 var scored = new List<KeyValuePair<int, PresentedItem>>(src.Count);
                 for (int i = 0; i < src.Count; i++)
@@ -194,7 +212,7 @@ namespace SsmsIntelis.Host.Completion
                 scored.Sort(Compare);
                 var res = new PresentedItem[scored.Count];
                 for (int i = 0; i < res.Length; i++) res[i] = scored[i].Value;
-                return new PresentedList(list.Context, res, typed, list.Pool);
+                return new PresentedList(list.Context, res, typed, list.Pool, list.Capped, list.Computed);
             }
             catch (Exception ex)
             {

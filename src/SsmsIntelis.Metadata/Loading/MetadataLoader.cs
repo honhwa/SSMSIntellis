@@ -20,7 +20,7 @@ namespace SsmsIntelis.Metadata.Loading
         Failed,
     }
 
-    /// <summary>Result of <see cref="MetadataLoader.LoadAsync"/>.</summary>
+    /// <summary>Result of <see cref="MetadataLoader.LoadAsync(System.Data.Common.DbConnection, System.Threading.CancellationToken)"/>.</summary>
     public sealed class LoadResult
     {
         internal LoadResult(SchemaSnapshot? snapshot, LoadStatus status, string? error, ChangeStamp? serverStamp, TimeSpan elapsed)
@@ -54,7 +54,10 @@ namespace SsmsIntelis.Metadata.Loading
         internal ISet<string>? FaultSets { get; set; }
 
         /// <summary>Loads the connection's current database. Opens the connection if it is closed.</summary>
-        public async Task<LoadResult> LoadAsync(DbConnection connection, CancellationToken ct)
+        public Task<LoadResult> LoadAsync(DbConnection connection, CancellationToken ct) => LoadAsync(connection, ct, parameterText: true);
+
+        /// <summary>Loads the connection's current database; <paramref name="parameterText"/> false skips procedure header text (quick pass).</summary>
+        public async Task<LoadResult> LoadAsync(DbConnection connection, CancellationToken ct, bool parameterText)
         {
             var sw = Stopwatch.StartNew();
             try
@@ -62,7 +65,12 @@ namespace SsmsIntelis.Metadata.Loading
                 ct.ThrowIfCancellationRequested();
                 if (connection.State != System.Data.ConnectionState.Open) await connection.OpenAsync(ct).ConfigureAwait(false);
                 var caps = await ServerInfoProbe.GetAsync(connection, ct).ConfigureAwait(false);
-                string sql = MetadataQueryBuilder.Build(caps, FaultSets);
+                // Per-set timing (one log line per load; set names and milliseconds only).
+                var timing = new System.Text.StringBuilder(160).Append("metadata-sets\tdb=").Append(connection.Database)
+                    .Append("\tpass=").Append(parameterText ? "full" : "quick")
+                    .Append("\tprobe=").Append(sw.ElapsedMilliseconds);
+                long mark = sw.ElapsedMilliseconds;
+                string sql = MetadataQueryBuilder.Build(caps, FaultSets, parameterText);
                 var builder = new SnapshotBuilder(connection.Database);
                 builder.SetServerInfo(new ServerInfo(connection.DataSource, caps.MajorVersion, caps.EngineEdition));
                 ChangeStamp? stamp = null;
@@ -72,10 +80,12 @@ namespace SsmsIntelis.Metadata.Loading
                 using (var cmd = connection.CreateCommand())
                 {
                     cmd.CommandText = sql;
-                    cmd.CommandTimeout = 30;
+                    cmd.CommandTimeout = 120; // big databases on busy servers: a timed-out load restarts from zero, so allow a slow first load
                     using (ct.Register(() => { try { cmd.Cancel(); } catch (Exception) { } }))
                     using (var r = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false))
                     {
+                        timing.Append("\texec=").Append(sw.ElapsedMilliseconds - mark);
+                        mark = sw.ElapsedMilliseconds;
                         var pk = new HashSet<long>();
                         var names = MetadataQueryBuilder.SetNames;
                         for (int k = 0; k < names.Length; k++)
@@ -85,6 +95,8 @@ namespace SsmsIntelis.Metadata.Loading
                             {
                                 if (k > 0 && !r.NextResult()) throw new InvalidOperationException("Result set '" + name + "' is missing.");
                                 ReadSet(name, r, builder, pk, ref stamp);
+                                timing.Append('\t').Append(name).Append('=').Append(sw.ElapsedMilliseconds - mark);
+                                mark = sw.ElapsedMilliseconds;
                             }
                             catch (Exception e) when (!ct.IsCancellationRequested && (e is DbException || e is InvalidOperationException))
                             {
@@ -97,7 +109,9 @@ namespace SsmsIntelis.Metadata.Loading
                     }
                 }
                 ct.ThrowIfCancellationRequested();
+                mark = sw.ElapsedMilliseconds;
                 var snap = builder.Build();
+                Log?.Invoke(timing.Append("\tbuild=").Append(sw.ElapsedMilliseconds - mark).ToString());
                 // The batch stamp carries no column count; adopt the snapshot's so the two compare on modify date and object count.
                 ChangeStamp? serverStamp = stamp.HasValue ? new ChangeStamp(stamp.Value.MaxModifyDateTicks, stamp.Value.ObjectCount, snap.Stamp.ColumnCount) : (ChangeStamp?)null;
                 return new LoadResult(snap, partial ? LoadStatus.Partial : LoadStatus.Complete, firstError, serverStamp, sw.Elapsed);

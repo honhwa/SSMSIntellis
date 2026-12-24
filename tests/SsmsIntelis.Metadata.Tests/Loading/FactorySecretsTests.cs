@@ -34,8 +34,31 @@ namespace SsmsIntelis.Metadata.Tests.Loading
         public void Application_name_and_intent()
         {
             string cs = SqlConnectionFactory.BuildConnectionString(new ConnectionOptions { Server = "s", Database = "d" });
-            Assert.Contains("SSMS Intelis", cs);
+            Assert.Contains("SSMSIntellis", cs);
             Assert.DoesNotContain("ReadOnly", cs);
+        }
+
+        [Fact]
+        public void Strict_encryption_is_kept_and_ignores_trust()
+        {
+            var b = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(SqlConnectionFactory.BuildConnectionString(
+                new ConnectionOptions { Server = "s", Database = "d", StrictEncrypt = true, TrustServerCertificate = true, HostNameInCertificate = "sql.corp.local" }));
+            Assert.Equal(Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Strict, b.Encrypt);
+            Assert.False(b.TrustServerCertificate);
+            Assert.Equal("sql.corp.local", b.HostNameInCertificate);
+        }
+
+        [Fact]
+        public void Mandatory_and_optional_encryption_follow_the_window()
+        {
+            var m = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(SqlConnectionFactory.BuildConnectionString(
+                new ConnectionOptions { Server = "s", Database = "d", Encrypt = true, TrustServerCertificate = true }));
+            Assert.Equal(Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Mandatory, m.Encrypt);
+            Assert.True(m.TrustServerCertificate);
+            var o = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(SqlConnectionFactory.BuildConnectionString(
+                new ConnectionOptions { Server = "s", Database = "d", Encrypt = false }));
+            Assert.Equal(Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Optional, o.Encrypt);
+            Assert.True(string.IsNullOrEmpty(o.HostNameInCertificate));
         }
 
         [Fact]

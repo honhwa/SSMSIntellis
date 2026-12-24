@@ -239,6 +239,9 @@ namespace SsmsIntelis.Core.Completion
         /// <summary>True when scores order the result (the empty-filter order cache is valid only then).</summary>
         public bool Ranked => _ranked;
 
+        /// <summary>True when more candidates were offered than <see cref="Capacity"/> keeps.</summary>
+        public bool Capped => _top.Overflowed;
+
         /// <summary>Offers a candidate that already carries its final score (see <see cref="AddWeighted"/>).</summary>
         public void Offer(in Candidate c) => _top.Offer(_ranked ? c.Score : 0, in c);
 

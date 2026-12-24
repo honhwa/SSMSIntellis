@@ -405,13 +405,15 @@ namespace SsmsIntelis.Host.Connections
             SecureString? pwd = null;
             if (!win && f.Password != null) { pwd = f.Password.Copy(); pwd.MakeReadOnly(); }
             string server = key.Server, db = key.Database, user = win ? string.Empty : key.Principal;
-            bool enc = f.Encrypt, trust = f.TrustServerCertificate;
+            bool enc = f.Encrypt, trust = f.TrustServerCertificate, strict = f.StrictEncrypt;
+            string? hostInCert = f.HostNameInCertificate;
             return ct =>
             {
                 var o = new ConnectionOptions
                 {
                     Server = server, Database = db, UseWindowsAuth = win, UserName = user,
                     Password = pwd, Encrypt = enc, TrustServerCertificate = trust,
+                    StrictEncrypt = strict, HostNameInCertificate = hostInCert,
                 };
                 return Task.FromResult(SqlConnectionFactory.Create(o));
             };

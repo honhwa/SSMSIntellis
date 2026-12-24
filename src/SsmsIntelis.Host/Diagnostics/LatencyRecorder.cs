@@ -102,7 +102,7 @@ namespace SsmsIntelis.Host.Diagnostics
         public string Format()
         {
             var sb = new StringBuilder();
-            sb.AppendLine("SSMS Intelis latency (ms)");
+            sb.AppendLine("SSMSIntellis latency (ms)");
             LatencyStats[] stats = Snapshot();
             if (stats.Length == 0) sb.AppendLine("no samples");
             foreach (LatencyStats s in stats)

@@ -1,8 +1,8 @@
-# SSMS Intelis
+# SSMSIntellis
 
 Fast, local T-SQL IntelliSense for **SQL Server Management Studio 22.3 and later**.
 
-SSMS Intelis is a Visual Studio extension (VSIX) for SSMS. It replaces the built-in completion list with its own engine:
+SSMSIntellis is a Visual Studio extension (VSIX) for SSMS. It replaces the built-in completion list with its own engine:
 - The engine parses the script on your machine.
 - It reads the schema once per database and caches it on disk.
 - It answers every keystroke from memory, in a few milliseconds.
@@ -36,10 +36,10 @@ See the [user guide](docs/user-guide.md) for shortcuts and options.
 ## Install
 
 1. Close SSMS.
-2. Download `SsmsIntelis-<version>.vsix` from the Releases page and double-click it.
-3. Start SSMS and toggle suggestions with **Ctrl+Shift+Alt+E**, or use **Tools > SSMS Intelis > Enable suggestions**.
+2. Download `SSMSIntellis-<version>.vsix` and its `.sha256` file from the Releases page. Check the checksum: `(Get-FileHash .\SSMSIntellis-<version>.vsix -Algorithm SHA256).Hash` must match the `.sha256` file. Then double-click the VSIX.
+3. Start SSMS and toggle suggestions with **Ctrl+Shift+Alt+E**, or use **Tools > SSMSIntellis > Enable suggestions**.
 
-Refresh the schema with **Ctrl+Shift+Alt+D**. Options are under **Tools > Options > SSMS Intelis**.
+Refresh the schema with **Ctrl+Shift+Alt+D**. Options are under **Tools > Options > SSMSIntellis**.
 
 ## Build from source
 

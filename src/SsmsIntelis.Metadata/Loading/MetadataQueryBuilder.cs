@@ -19,10 +19,18 @@ namespace SsmsIntelis.Metadata.Loading
         // sys.objects flags user table types as ms_shipped, so they are admitted through sys.table_types.
         private const string UserObject = "((o.type <> 'TT' AND o.is_ms_shipped = 0) OR (o.type = 'TT' AND tt.is_user_defined = 1))";
         private const string TtJoin = " LEFT JOIN sys.table_types tt ON tt.type_table_object_id = o.object_id ";
+        // Characters kept after the last parameter's name: its type, default and a comment (a longer default is cut; the parser is tolerant).
+        private const int TailChars = 400;
         private const string ParamTypes = "'P','PC','FN','FS','IF','TF','FT','AF'";
 
         /// <summary>Builds the full batch. <paramref name="faultSets"/> is a test hook: those sets raise a runtime error instead of querying.</summary>
-        public static string Build(ServerCapabilities caps, ISet<string>? faultSets = null)
+        /// <param name="caps">Server capabilities (column availability).</param>
+        /// <param name="faultSets">Test hook: sets that raise a runtime error instead of querying.</param>
+        /// <param name="parameterText">
+        /// False skips the procedure header text (column 10 is NULL): a quick first pass when nothing is cached, because on a slow
+        /// link the text of thousands of modules takes seconds to transfer (owner server: 2,330 modules, 17.8 s vs 0.3 s on the server).
+        /// </param>
+        public static string Build(ServerCapabilities caps, ISet<string>? faultSets = null, bool parameterText = true)
         {
             if (caps == null) throw new ArgumentNullException(nameof(caps));
             string hidden = caps.HasIsHidden ? "CASE WHEN c.is_hidden = 1 THEN 8 ELSE 0 END" : "0";
@@ -61,10 +69,21 @@ namespace SsmsIntelis.Metadata.Loading
                 "SELECT p.object_id, p.name, t.name, CONVERT(int, p.max_length), CONVERT(int, p.precision), CONVERT(int, p.scale), p.parameter_id, " +
                 "CONVERT(int, p.is_output), CONVERT(int, p.has_default_value), " +
                 // has_default_value is always 0 for T-SQL modules, so the header is shipped once per module (first parameter row) and parsed client-side. CLR/encrypted modules have no definition.
-                "CASE WHEN p.parameter_id = 1 THEN LEFT(m.definition, " + ParameterHeaderParser.HeaderChars + ") END " +
+                // nvarchar(n), not MAX: a MAX value is streamed as a LOB, much slower to transfer than an ordinary column.
+                // The text is cut right after the first mention of the module's last parameter (+ TailChars for its type and default):
+                // usually a few hundred characters instead of HeaderChars (owner server: 7.5 s for 2,330 modules at 4,000 chars).
+                (parameterText
+                    ? "CASE WHEN p.parameter_id = 1 THEN CAST(LEFT(m.definition, CASE WHEN hc.pos > 0 AND hc.pos < " +
+                      (ParameterHeaderParser.HeaderChars - TailChars) + " THEN hc.pos + " + TailChars + " ELSE " + ParameterHeaderParser.HeaderChars +
+                      " END) AS nvarchar(" + ParameterHeaderParser.HeaderChars + ")) END "
+                    : "CAST(NULL AS nvarchar(" + ParameterHeaderParser.HeaderChars + ")) ") +
                 "FROM sys.parameters p JOIN sys.types t ON t.user_type_id = p.user_type_id " +
                 "JOIN sys.objects o ON o.object_id = p.object_id " +
-                "LEFT JOIN sys.sql_modules m ON m.object_id = p.object_id AND p.parameter_id = 1 " +
+                (parameterText
+                    ? "LEFT JOIN sys.sql_modules m ON m.object_id = p.object_id AND p.parameter_id = 1 " +
+                      "OUTER APPLY (SELECT TOP (1) CHARINDEX(lp.name, m.definition) AS pos FROM sys.parameters lp " +
+                      "WHERE m.object_id IS NOT NULL AND lp.object_id = p.object_id ORDER BY lp.parameter_id DESC) hc "
+                    : "") +
                 "WHERE p.parameter_id > 0 AND o.is_ms_shipped = 0 AND o.type IN (" + ParamTypes + ")");
             Set("foreignKeys",
                 "SELECT fk.object_id, fk.name, fk.parent_object_id, fk.referenced_object_id, pc.name, rc.name " +
