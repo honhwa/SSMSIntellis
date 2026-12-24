@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- Tools > Spike AsyncCompletion. Mouse-only: no key bindings, so the spike never interferes with the keystroke scenarios. -->
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidSpikeAsyncPkg">
+    <Menus>
+      <Menu guid="guidSpikeAsyncCmdSet" id="SpikeSubMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidSpikeAsyncCmdSet" id="ToolsGroup" />
+        <Strings>
+          <ButtonText>Spike AsyncCompletion</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidSpikeAsyncCmdSet" id="ToolsGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+      <Group guid="guidSpikeAsyncCmdSet" id="ModeGroup" priority="0x0100">
+        <Parent guid="guidSpikeAsyncCmdSet" id="SpikeSubMenu" />
+      </Group>
+      <Group guid="guidSpikeAsyncCmdSet" id="ToolGroup" priority="0x0200">
+        <Parent guid="guidSpikeAsyncCmdSet" id="SpikeSubMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidSpikeAsyncCmdSet" id="CmdFilter" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeAsyncCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>No-op command filter attached (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeAsyncCmdSet" id="CmdSource" priority="0x0101" type="Button">
+        <Parent guid="guidSpikeAsyncCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Spike completion source active (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeAsyncCmdSet" id="CmdCtrlSpace" priority="0x0102" type="Button">
+        <Parent guid="guidSpikeAsyncCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Ctrl+Space triggers async session (toggle, needs filter)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeAsyncCmdSet" id="CmdPassKey" priority="0x0103" type="Button">
+        <Parent guid="guidSpikeAsyncCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Disallowed Tab/Enter passes key through (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeAsyncCmdSet" id="CmdDumpState" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeAsyncCmdSet" id="ToolGroup" />
+        <Strings><ButtonText>Dump state to log</ButtonText></Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <Symbols>
+    <GuidSymbol name="guidSpikeAsyncPkg" value="{f36c9b5a-7a8e-4d3f-8ca5-4b9a3e1d7f86}" />
+    <GuidSymbol name="guidSpikeAsyncCmdSet" value="{8d41c7e2-5b93-4a6f-9e20-3f7a1c5d8b64}">
+      <IDSymbol name="ToolsGroup" value="0x1000" />
+      <IDSymbol name="SpikeSubMenu" value="0x1100" />
+      <IDSymbol name="ModeGroup" value="0x1200" />
+      <IDSymbol name="ToolGroup" value="0x1300" />
+      <IDSymbol name="CmdFilter" value="0x0100" />
+      <IDSymbol name="CmdSource" value="0x0101" />
+      <IDSymbol name="CmdCtrlSpace" value="0x0102" />
+      <IDSymbol name="CmdPassKey" value="0x0103" />
+      <IDSymbol name="CmdDumpState" value="0x0104" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

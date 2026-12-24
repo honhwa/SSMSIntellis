@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- Tools > Spike Copilot. Mouse-only: no key bindings, so the spike never interferes with the Tab/Enter scenarios. -->
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidSpikeCopilotPkg">
+    <Menus>
+      <Menu guid="guidSpikeCopilotCmdSet" id="SpikeSubMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidSpikeCopilotCmdSet" id="ToolsGroup" />
+        <Strings>
+          <ButtonText>Spike Copilot</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidSpikeCopilotCmdSet" id="ToolsGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+      <Group guid="guidSpikeCopilotCmdSet" id="FlagGroup" priority="0x0100">
+        <Parent guid="guidSpikeCopilotCmdSet" id="SpikeSubMenu" />
+      </Group>
+      <Group guid="guidSpikeCopilotCmdSet" id="CommitGroup" priority="0x0200">
+        <Parent guid="guidSpikeCopilotCmdSet" id="SpikeSubMenu" />
+      </Group>
+      <Group guid="guidSpikeCopilotCmdSet" id="ToolGroup" priority="0x0300">
+        <Parent guid="guidSpikeCopilotCmdSet" id="SpikeSubMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdPopupToggle" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="FlagGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Our popup open (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdCommitTab" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="CommitGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Commit key: Tab</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdCommitEnter" priority="0x0101" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="CommitGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Commit key: Enter</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdCommitBoth" priority="0x0102" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="CommitGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Commit key: Tab and Enter</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdKeyRoute" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="ToolGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Key-route diagnostics (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdDismissNow" priority="0x0101" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="ToolGroup" />
+        <Strings><ButtonText>Dismiss suggestion in active query (API test)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdProbeChain" priority="0x0102" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="ToolGroup" />
+        <Strings><ButtonText>Probe command chain now</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeCopilotCmdSet" id="CmdDumpState" priority="0x0103" type="Button">
+        <Parent guid="guidSpikeCopilotCmdSet" id="ToolGroup" />
+        <Strings><ButtonText>Dump state to log</ButtonText></Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <Symbols>
+    <GuidSymbol name="guidSpikeCopilotPkg" value="{e25b8a49-6f7d-4c2e-9b94-3a8f2d0c6e75}" />
+    <GuidSymbol name="guidSpikeCopilotCmdSet" value="{3f8a6c21-9d47-4e5b-b1c8-7a2e5d9f0c63}">
+      <IDSymbol name="ToolsGroup" value="0x1000" />
+      <IDSymbol name="SpikeSubMenu" value="0x1100" />
+      <IDSymbol name="FlagGroup" value="0x1200" />
+      <IDSymbol name="CommitGroup" value="0x1300" />
+      <IDSymbol name="ToolGroup" value="0x1400" />
+      <IDSymbol name="CmdPopupToggle" value="0x0100" />
+      <IDSymbol name="CmdCommitTab" value="0x0101" />
+      <IDSymbol name="CmdCommitEnter" value="0x0102" />
+      <IDSymbol name="CmdCommitBoth" value="0x0103" />
+      <IDSymbol name="CmdKeyRoute" value="0x0104" />
+      <IDSymbol name="CmdDismissNow" value="0x0105" />
+      <IDSymbol name="CmdProbeChain" value="0x0106" />
+      <IDSymbol name="CmdDumpState" value="0x0107" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

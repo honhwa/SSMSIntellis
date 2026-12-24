@@ -1,0 +1,22 @@
+<Project>
+  <!-- Single place for package versions. Central Package Management is intentionally NOT used (classic VSIX csproj). -->
+  <PropertyGroup>
+    <XunitVersion>2.9.3</XunitVersion>
+    <XunitAssertVersion>2.9.3</XunitAssertVersion>
+    <XunitRunnerVisualStudioVersion>4.0.2</XunitRunnerVisualStudioVersion>
+    <MicrosoftNETTestSdkVersion>18.13.0</MicrosoftNETTestSdkVersion>
+    <SystemMemoryVersion>4.5.5</SystemMemoryVersion>
+    <!-- Host-realistic: SSMS 22 redirects System.Memory to 4.0.5.0 (file 4.6.3). Tests and benchmarks on net48 pin it. -->
+    <SystemMemoryHostVersion>4.6.3</SystemMemoryHostVersion>
+    <BannedApiAnalyzersVersion>5.6.0</BannedApiAnalyzersVersion>
+    <MicrosoftDataSqlClientVersion>7.0.1</MicrosoftDataSqlClientVersion>
+    <!-- In-SSMS code (Metadata) compiles against the SqlClient line SSMS 22.3+ ships and uses the host's copy (Private=false). 7.0.1 above is for out-of-process tools (CatalogGen). -->
+    <MicrosoftDataSqlClientHostVersion>6.1.8</MicrosoftDataSqlClientHostVersion>
+    <NetFrameworkReferenceAssembliesVersion>1.0.3</NetFrameworkReferenceAssembliesVersion>
+    <BenchmarkDotNetVersion>0.15.8</BenchmarkDotNetVersion>
+    <AvalonEditVersion>6.3.1.120</AvalonEditVersion>
+    <!-- Compile-time only SqlWorkbench.Interfaces from a 22.3.x install (Private=false, never packaged). Override with /p:SsmsInterfacesPath=... -->
+    <SsmsInstallDir Condition="'$(SsmsInstallDir)' == ''">C:\Program Files\Microsoft SQL Server Management Studio 22\Release\</SsmsInstallDir>
+    <SsmsInterfacesPath Condition="'$(SsmsInterfacesPath)' == ''">$(SsmsInstallDir)Common7\IDE\SqlWorkbench.Interfaces.dll</SsmsInterfacesPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,4 @@
+-- Type the next three lines by hand in a new query window, at your normal speed. Do not paste. About 240 characters.
+-- the quick brown fox jumps over the lazy dog while the query optimizer picks a plan
+-- select name from sys.objects where type = 'u' order by name then check every index
+-- one more line so that we have well over two hundred key presses for the median and p95

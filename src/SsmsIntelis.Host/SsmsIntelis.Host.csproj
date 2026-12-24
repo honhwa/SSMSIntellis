@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\..\eng\Engine.props" />
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>SsmsIntelis.Host</RootNamespace>
+    <AssemblyName>SsmsIntelis.Host</AssemblyName>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- SqlClient only arrives transitively via Metadata; Host sources must not use it (HostDependencyGuardTests). -->
+    <AllowSqlClient>true</AllowSqlClient>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SsmsIntelis.Core\SsmsIntelis.Core.csproj" />
+    <ProjectReference Include="..\SsmsIntelis.Metadata\SsmsIntelis.Metadata.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SsmsIntelis.Host.Tests" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)..\..\eng\Engine.targets" />
+</Project>

@@ -1,0 +1,41 @@
+# HOST-001  Host-free completion controller: options, trigger/commit policy, items, latency, warm-up
+
+- **Agent / Tier:** ui-popup / T2
+- **Labels:** hot path, P-01, P-13, P-19, P-22, D-026.1–.4
+- **Context (read only these):** PLAN §1.1 (suggestion box rows), §4 budgets, P-01, P-13, P-19, P-22; D-012, D-021.1, D-026; SPIKE-006 `results.md` "Notes for Phase 3"; `docs/design/core-contracts.md`; public APIs of `CompletionEngine`, `DocumentState`, `CompletionItem`, `CompletionOptions`.
+- **Task:** in `src/SsmsIntelis.Host/` (no VS types; the Vsix adapters in SSMS-001 call these):
+  - `IntelisOptions` (immutable, `Validate()` clamps, ordinal names): `Enabled`=true, `AutoShowDelayMs`=0 (0–1000), `CommitKeys` {Tab, Enter, TabAndEnter}=TabAndEnter, `CommitOnSpace`=false, `MaxItems`=500, `ServerInclude/Exclude`, `DatabaseInclude/Exclude` (META-003 filter syntax), `FileLog`=false. `ToCompletionOptions()` / `ToConnectionFilter()`.
+  - `TriggerPolicy.Decide(TriggerKind, char, sessionOpen, CompletionContext?)` → `Start | Continue | Dismiss | None`:
+    - Explicit (Ctrl+Space/Ctrl+J) → Start, always (even with an empty filter).
+    - Typed letter, `_`, `@`, `#`, `[`, `.` → Start when no session and `CompletionEngine.Analyze` is not `None`; Continue when open.
+    - Space, `,`, `(` → Start only when Analyze gives ObjectRef/ColumnRef/Member/ExecTarget/DataType (never Keyword-only); with an open session → Dismiss.
+    - Other punctuation → Dismiss. Backspace → Continue when open, never Start. Digit as the first char → None.
+    - `Enabled=false` → always None (P-22).
+  - `CommitPolicy.Decide(key, options, selectedInsertText, typedText)` → `Commit | DismissAndPassThrough | InsertAndContinue`:
+    - Tab/Enter per `CommitKeys`; Space only if `CommitOnSpace`.
+    - Enter when `typedText` equals `selectedInsertText` (OrdinalIgnoreCase) → DismissAndPassThrough (newline).
+    - Disallowed commit key → DismissAndPassThrough (SPIKE-006 b).
+    - Any other typed char → InsertAndContinue; the char is always inserted (SPIKE-006 a).
+  - `ItemPresenter`: Core `CompletionItem` → `PresentedItem { DisplayText, InsertText, FilterText, SortIndex, GlyphId, Suffix }`. `GlyphId` is a string KnownMoniker name per `CompletionItemKind` (table in an XML doc comment). `Suffix` = `Detail`. SortIndex keeps the Core order.
+  - `CompletionController` (one per view, thread-safe, never throws, errors → `Action<string>` sink):
+    - `Compute(ITextSource text, TextChange? change, int caret, ISchemaCatalog?) → PresentedList`. It owns the view's `DocumentState`, applies changes incrementally, and serializes callers with a per-view `SemaphoreSlim` (never on the UI thread).
+    - `Refilter(PresentedList, string typed)` re-ranks without re-analysis, keeping the Core order rules (D-021.2).
+    - `catalog == null` → script-local items only.
+  - `LatencyRecorder`: lock-free ring buffer (4,096 entries) of `(startTicks, endTicks, kind)`. `Snapshot()` gives n/median/p95/max per kind, nearest rank. `Format()` gives the text the SSMS-002 dump command writes. No allocation per `Record`.
+  - `Warmup.Run()`: loads BuiltinCatalog, then runs `GetCompletions` on 3 fixed scripts (`SELECT |`, `SELECT * FROM |`, `SET |`) to JIT the path. Safe to call twice.
+- **Acceptance (`tests/SsmsIntelis.Host.Tests/`, fakes only, net10.0 + net48):**
+  - TriggerPolicy table ≥ 40 rows: covers every rule above, including `N'ab|'` → None (P-01), `-- x|` → None, `$(V|` → None, `SET |` → Start (keywords), `db.|` → Start, `Enabled=false` → None.
+  - CommitPolicy table ≥ 20 rows, including SPIKE-006 7h (`Item000` + Space with `CommitOnSpace=false` → InsertAndContinue).
+  - Controller: same text and caret ⇒ same order as `CompletionEngine.GetCompletions`. 1,000 random edits with incremental application give the same items as a fresh `DocumentState`. 8 threads × 500 calls: no exception, no torn state.
+  - Ordinal/Turkish-I/ß cases for Refilter (P-13).
+  - Budgets (net48, `INTELIS_PERF_ASSERT=1`): `Compute` on a 5k-line script p95 ≤ 5 ms; `Refilter` p95 ≤ 8 ms with 10k items; `Record` 0 B allocated; first `Compute` after `Warmup.Run()` ≤ 30 ms.
+  - `eng/Build-Local.ps1` green.
+- **Computer-use smoke:** none (covered by SSMS-001 M1).
+- **Out of scope:** VS types, connection tracking (HOST-002), the options UI (SSMS-002).
+- **Depends on:** BUILD-005. **Owns:** `src/SsmsIntelis.Host/{Options,Policy,Presentation,Completion,Diagnostics}/`, matching test folders.
+- **PLAN rules:** §1.1, §4, P-01, P-13, P-19, P-22, D-019.7 (never throw), D-021, D-026.
+- **Report:** ≤ 150 words: status, files changed, results, open questions
+
+## Review (main session)
+- Verdict: accept | changes requested | escalate
+- Findings:

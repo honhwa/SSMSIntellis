@@ -1,0 +1,31 @@
+# TEST-003  Pitfall caret tests P-01 … P-15
+
+- **Agent / Tier:** test-writer / T2
+- **Labels:** —
+- **Context (read only these):** PLAN.md §2.1 (rows P-01…P-15 only); `docs/design/test-kit.md` (all); `docs/design/context-analyzer.md` §6–§9; `docs/design/scopes-symbols.md` §2–§5; `docs/design/matcher-ranker.md` §2–§7; folder `tests/SsmsIntelis.Core.Tests/Completion/Pitfalls/`.
+- **Task:** Write caret-marker tests per pitfall, one file per group: `P01_P03Tests.cs`, `P04_P07Tests.cs`, `P08_P10Tests.cs`, `P11_P12Tests.cs`, `P13_P15Tests.cs`. Test names start with the rule ID. **≥ 120 caret tests in total**, every rule ≥ 6. All the cases below are mandatory; add variants (different clause, alias style, bracketing, casing, script-local mode) to reach the count. Expected results only from the design docs + fixture (test-kit §6); otherwise `NEEDS-SPEC`.
+- **Inputs / examples (mandatory cases; fixture IntelisTest):**
+  - **P-01** Empty: `SELECT N'ab|c'`, `SELECT 'it''s |'`, `SELECT 'abc|` (unterminated), `-- SELECT |`, `/* /* | */ */`, `USE $(Db|)`, `:setvar X |`. Not empty: `SELECT 'a' |` → Contains FROM.
+  - **P-02** `/* a /* b */ c */ SELECT * FROM |` → Contains Customers; `EXEC dbo.uspGetOrders /* /* x */ */ |` → Contains @CustomerId.
+  - **P-03** `SELECT CHAR(65), | FROM dbo.Orders` → Contains OrderId; `THROW 50000, 'x', 1; SELECT * FROM |` → Contains Orders; `SELECT * FROM dbo.Orders o WHERE o.Status IS DISTINCT FROM 1 AND o.|` → Contains OrderDate; `SELECT TRIM(' ' FROM c.Email), c.| FROM dbo.Customers c` → Contains LastName; `SELECT s.| FROM STRING_SPLIT('a,b', ',') s` → Contains value; `SELECT 'a' + c.| FROM dbo.Customers c` → Contains FirstName; `SELECT SOME_UNKNOWN_FN(1, (2), 'x'), | FROM dbo.Orders` → Contains Status.
+  - **P-04** `SELECT * FROM dbo.Orders o WHERE EXISTS (SELECT 1 FROM dbo.OrderLines l WHERE l.OrderId = |)` → Contains LineNo and CustomerId, Order(LineNo, CustomerId); same with `o.|` inside the subquery → Contains TotalDue.
+  - **P-05** `UPDATE a SET a.| FROM dbo.Orders a` → Contains Status; `UPDATE Orders SET |` → Contains Status; `DELETE o FROM dbo.Orders o WHERE o.|` → Contains OrderDate; `UPDATE dbo.Orders SET Status = 1 WHERE |` → Contains OrderId.
+  - **P-06** `SELECT v.| FROM (VALUES (1, 'x')) v(c1, c2)` → Contains c1, c2; `SELECT x.| FROM dbo.Orders o CROSS APPLY (VALUES (o.OrderId)) x(Id)` → Contains Id; `SELECT j.| FROM dbo.Customers c CROSS APPLY OPENJSON(c.Email) WITH (A int, B nvarchar(10)) j` → Contains A, B.
+  - **P-07** `SELECT * FROM dbo.Orders o JOIN dbo.Customers c ON |` → First `o.CustomerId = c.CustomerId`; `SELECT * FROM dbo.Orders o PIVOT (SUM(TotalDue) FOR Status IN ([1], [2])) p JOIN dbo.Customers c ON |` → DoesNotContain any item starting with `p.`; `SELECT d.| FROM (SELECT CASE WHEN Status = 1 THEN 'a' END AS S, OrderId FROM dbo.Orders) d` → Contains S, OrderId.
+  - **P-08** `SELECT * FROM dbo.Orders GROUP BY |` → DoesNotContain ROW_NUMBER, SUM, COUNT; `INSERT INTO dbo.Orders (CustomerId) VALUES (|` → Empty; `… VALUES (1, |` → Empty; `SELECT * FROM dbo.Orders WHERE |` → DoesNotContain SUM, RANK.
+  - **P-09** `SELECT | FROM dbo.Orders o JOIN dbo.OrderLines l ON l.OrderId = o.OrderId` → `OrderId` exactly once with ItemDetail `o, l`; `SELECT | FROM hr.Employees e JOIN hr.Employees m ON m.EmployeeId = e.ManagerId` → FullName once, Detail `e, m`.
+  - **P-10** `SELECT Status, COUNT(*) FROM dbo.Orders GROUP BY |` → First `All non-aggregated columns`, ItemInsertText `Status`; `SELECT CustomerId, Status, SUM(TotalDue), STRING_AGG(Status, ','), JSON_OBJECTAGG(Status:TotalDue) FROM dbo.Orders GROUP BY |` → InsertText `CustomerId, Status`; `SELECT CustomerId, COUNT(*) OVER () FROM dbo.Orders GROUP BY |` → InsertText `CustomerId, COUNT(*) OVER ()`; `… GROUP BY Status, |` → DoesNotContain `All non-aggregated columns`.
+  - **P-11** `CREATE TABLE #t (Id int); ALTER TABLE #t ADD Name nvarchar(10); SELECT | FROM #t` → Contains Id, Name; then `ALTER TABLE #t DROP COLUMN Name;` before the SELECT → DoesNotContain Name; `SELECT CAST(1 AS bigint) AS A, CASE WHEN 1 = 1 THEN N'x' END AS B INTO #r; SELECT | FROM #r` → ItemDetail A = `bigint`, B = `nvarchar(1)`; `SELECT o.OrderDate INTO #d FROM dbo.Orders o; SELECT | FROM #d` → ItemDetail OrderDate = `date`.
+  - **P-12** `EXEC dbo.uspGetOrders @CustomerId = 'x', |` → Contains @From, @Count; DoesNotContain @CustomerId; `EXEC @rc = dbo.uspGetOrders |` → Contains @CustomerId; `EXECUTE AS |` → DoesNotContain uspGetOrders; `EXECUTE AS USER = 'u'; SELECT * FROM |` → Contains Orders; `CREATE PROC p WITH EXECUTE AS OWNER AS SELECT * FROM |` → Contains Orders.
+  - **P-13** with `[UseCulture("tr-TR")]`: `select * from |` → Contains Orders; `SELECT * FROM Stra|` → Contains Straße; `SELECT | FROM dbo.Invoices WHERE 1 = 1` with filter `i` (`SELECT i| FROM dbo.Invoices`) → Contains Id, InvoiceId, IsPaid; `SELECT * FROM STRASSE|` → DoesNotContain Straße; `DECLARE @Select TABLE ([Order] int); SELECT s.| FROM @Select s` → Contains Order with ItemInsertText `[Order]`. Repeat the first three under `de-DE`.
+  - **P-14** `SELECT * FROM IntelisTest.dbo.|` → Contains Orders; `SELECT * FROM IntelisTest..|` → Contains Orders; `SELECT * FROM [IntelisTest].[dbo].[Ord|` → Contains Orders, ItemInsertText `[Orders]`; `SELECT * FROM Northwind.dbo.|` → Empty; `SELECT * FROM srv.IntelisTest.dbo.|` → Empty; `SELECT * FROM Sales.|` → Contains Orders, Regions, SalesPeople; `SELECT * FROM IntelisTest.|` → Contains dbo, Sales, hr; `SELECT * FROM [My]]Db].dbo.|` → Empty (no error).
+  - **P-15** `SELECT * FROM GENERATE_|` → Contains GENERATE_SERIES; `SELECT DATE_BU|` → Contains DATE_BUCKET; `SELECT JSON_OBJ|` → Contains JSON_OBJECT, JSON_OBJECTAGG; `SELECT GREA|` → Contains GREATEST; `SELECT @@ROW|` → Contains @@ROWCOUNT.
+- **Acceptance:** ≥ 120 caret tests, compiling against CORE-001/TEST-001. Report the count per rule, the failing count (expected until CORE-007), and any `NEEDS-SPEC` items.
+- **Out of scope:** Production code; tests for other rules.
+- **Depends on:** TEST-001. **Parallel group:** PH1-E (folder `tests/SsmsIntelis.Core.Tests/Completion/Pitfalls/`).
+- **PLAN rules:** P-01 … P-15.
+- **Report:** ≤ 150 words: status, files changed, results, open questions
+
+## Review (main session)
+- Verdict: accept | changes requested | escalate
+- Findings:

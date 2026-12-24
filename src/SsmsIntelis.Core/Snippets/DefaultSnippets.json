@@ -1,0 +1,23 @@
+[
+  { "name": "ssf", "description": "SELECT * FROM", "body": "SELECT * FROM $CURSOR$" },
+  { "name": "st100", "description": "SELECT TOP 100 * FROM", "body": "SELECT TOP (100) * FROM $CURSOR$" },
+  { "name": "scf", "description": "SELECT COUNT(*) FROM", "body": "SELECT COUNT(*) FROM $CURSOR$" },
+  { "name": "ii", "description": "INSERT INTO", "body": "INSERT INTO $CURSOR$" },
+  { "name": "usw", "description": "UPDATE SET WHERE", "body": "UPDATE $table$\nSET $CURSOR$\nWHERE " },
+  { "name": "df", "description": "DELETE FROM", "body": "DELETE FROM $CURSOR$" },
+  { "name": "be", "description": "BEGIN END", "body": "BEGIN\n\t$CURSOR$\nEND" },
+  { "name": "bt", "description": "BEGIN TRANSACTION COMMIT", "body": "BEGIN TRANSACTION;\n\n$CURSOR$\n\nCOMMIT TRANSACTION;" },
+  { "name": "btc", "description": "BEGIN TRY CATCH", "body": "BEGIN TRY\n\t$CURSOR$\nEND TRY\nBEGIN CATCH\n\tTHROW;\nEND CATCH;" },
+  { "name": "ie", "description": "IF EXISTS", "body": "IF EXISTS (SELECT 1 FROM $CURSOR$)\nBEGIN\n\t\nEND" },
+  { "name": "ine", "description": "IF NOT EXISTS", "body": "IF NOT EXISTS (SELECT 1 FROM $CURSOR$)\nBEGIN\n\t\nEND" },
+  { "name": "wl", "description": "WHILE loop", "body": "WHILE $condition:1 = 1$\nBEGIN\n\t$CURSOR$\nEND" },
+  { "name": "sno", "description": "SET NOCOUNT ON", "body": "SET NOCOUNT ON;\n$CURSOR$" },
+  { "name": "ct", "description": "CREATE TABLE", "body": "CREATE TABLE $schema:dbo$.$name:NewTable$\n(\n\tId int NOT NULL IDENTITY(1, 1) PRIMARY KEY,\n\t$CURSOR$\n);" },
+  { "name": "ctt", "description": "CREATE TEMP TABLE", "body": "CREATE TABLE #$name:Temp$\n(\n\t$CURSOR$\n);" },
+  { "name": "dtv", "description": "DECLARE TABLE VARIABLE", "body": "DECLARE @$name:t$ TABLE\n(\n\t$CURSOR$\n);" },
+  { "name": "cp", "description": "CREATE PROCEDURE", "body": "CREATE OR ALTER PROCEDURE $schema:dbo$.$name:NewProcedure$\nAS\nBEGIN\n\tSET NOCOUNT ON;\n\t$CURSOR$\nEND;" },
+  { "name": "cv", "description": "CREATE VIEW", "body": "CREATE OR ALTER VIEW $schema:dbo$.$name:NewView$\nAS\n$CURSOR$" },
+  { "name": "csf", "description": "CREATE SCALAR FUNCTION", "body": "CREATE OR ALTER FUNCTION $schema:dbo$.$name:NewFunction$ ($parameters$)\nRETURNS $type:int$\nAS\nBEGIN\n\t$CURSOR$\n\tRETURN NULL;\nEND;" },
+  { "name": "citf", "description": "CREATE INLINE TABLE FUNCTION", "body": "CREATE OR ALTER FUNCTION $schema:dbo$.$name:NewFunction$ ($parameters$)\nRETURNS TABLE\nAS\nRETURN\n(\n\t$CURSOR$\n);" },
+  { "name": "cte", "description": "Common table expression", "body": "WITH $name:cte$ AS\n(\n\t$CURSOR$\n)\n" }
+]

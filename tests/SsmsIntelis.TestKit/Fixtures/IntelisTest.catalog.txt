@@ -1,0 +1,111 @@
+# IntelisTest fixture catalog (test-kit.md section 5). Tab-separated; '#' starts a comment line.
+db	IntelisTest	dbo
+databases	master	tempdb	model	msdb	IntelisTest	Northwind
+schema	dbo
+schema	Sales
+schema	hr
+
+object	dbo	Customers	U
+column	dbo.Customers	CustomerId	int	pk,identity
+column	dbo.Customers	FirstName	nvarchar(50)
+column	dbo.Customers	LastName	nvarchar(50)
+column	dbo.Customers	Email	nvarchar(200)	null
+column	dbo.Customers	CreatedAt	datetime2(7)
+
+object	dbo	Orders	U
+column	dbo.Orders	OrderId	int	pk,identity
+column	dbo.Orders	CustomerId	int
+column	dbo.Orders	OrderDate	date
+column	dbo.Orders	Status	tinyint
+column	dbo.Orders	TotalDue	money
+column	dbo.Orders	RowVer	rowversion	rowversion
+
+object	dbo	OrderLines	U
+column	dbo.OrderLines	OrderId	int	pk
+column	dbo.OrderLines	LineNo	int	pk
+column	dbo.OrderLines	ProductId	int
+column	dbo.OrderLines	Qty	int
+column	dbo.OrderLines	UnitPrice	money
+column	dbo.OrderLines	LineTotal	money	computed
+
+object	dbo	Products	U
+column	dbo.Products	ProductId	int	pk
+column	dbo.Products	Name	nvarchar(100)
+column	dbo.Products	CategoryId	int
+column	dbo.Products	ListPrice	money	null
+
+object	dbo	Categories	U
+column	dbo.Categories	CategoryId	int	pk
+column	dbo.Categories	Name	nvarchar(50)
+
+object	dbo	TBL_Contact	U
+column	dbo.TBL_Contact	ContactId	int	pk
+column	dbo.TBL_Contact	ContactName	nvarchar(100)
+
+object	dbo	Accounts	U
+column	dbo.Accounts	AccountId	int	pk
+column	dbo.Accounts	Balance	money
+column	dbo.Accounts	ValidFrom	datetime2(7)	genalways
+column	dbo.Accounts	ValidTo	datetime2(7)	genalways,hidden
+
+object	dbo	Straße	U
+column	dbo.Straße	StraßeId	int	pk
+column	dbo.Straße	Größe	int	null
+
+object	dbo	Invoices	U
+column	dbo.Invoices	InvoiceId	int	pk
+column	dbo.Invoices	Id	int
+column	dbo.Invoices	IsPaid	bit
+
+object	Sales	Regions	U
+column	Sales.Regions	RegionId	int	pk
+column	Sales.Regions	Name	nvarchar(50)
+
+object	Sales	SalesPeople	U
+column	Sales.SalesPeople	SalesPersonId	int	pk
+column	Sales.SalesPeople	RegionId	int
+column	Sales.SalesPeople	Name	nvarchar(100)
+
+object	Sales	Orders	U
+column	Sales.Orders	SalesOrderId	int	pk
+column	Sales.Orders	SalesPersonId	int
+column	Sales.Orders	Amount	money
+
+object	hr	Employees	U
+column	hr.Employees	EmployeeId	int	pk
+column	hr.Employees	ManagerId	int	null
+column	hr.Employees	FullName	nvarchar(100)
+
+object	dbo	vCustomerOrders	V
+column	dbo.vCustomerOrders	CustomerId	int
+column	dbo.vCustomerOrders	OrderCount	int
+
+object	dbo	fnOrdersByCustomer	IF
+column	dbo.fnOrdersByCustomer	OrderId	int
+column	dbo.fnOrdersByCustomer	OrderDate	date
+param	dbo.fnOrdersByCustomer	@CustomerId	int	in	nodefault
+
+object	dbo	fnFullName	FN
+param	dbo.fnFullName	@First	nvarchar(50)	in	nodefault
+param	dbo.fnFullName	@Last	nvarchar(50)	in	nodefault
+
+object	dbo	uspGetOrders	P
+param	dbo.uspGetOrders	@CustomerId	int	in	nodefault
+param	dbo.uspGetOrders	@From	date	in	default
+param	dbo.uspGetOrders	@Count	int	out	nodefault
+
+object	dbo	uspAddOrder	P
+param	dbo.uspAddOrder	@CustomerId	int	in	nodefault
+param	dbo.uspAddOrder	@Lines	dbo.OrderIdList	in	nodefault
+
+object	dbo	Cust	SN	dbo.Customers
+
+object	dbo	OrderIdList	TT
+column	dbo.OrderIdList	Id	int
+
+fk	FK_Orders_Customers	dbo.Orders	CustomerId	dbo.Customers	CustomerId
+fk	FK_OrderLines_Orders	dbo.OrderLines	OrderId	dbo.Orders	OrderId
+fk	FK_OrderLines_Products	dbo.OrderLines	ProductId	dbo.Products	ProductId
+fk	FK_Products_Categories	dbo.Products	CategoryId	dbo.Categories	CategoryId
+fk	FK_SalesPeople_Regions	Sales.SalesPeople	RegionId	Sales.Regions	RegionId
+fk	FK_Employees_Manager	hr.Employees	ManagerId	hr.Employees	EmployeeId

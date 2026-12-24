@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dev tool, Windows only (not in the Engine .slnf). Becomes the Phase 3 popup host. No VS/SSMS assembly references. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>Playground</AssemblyName>
+    <RootNamespace>SsmsIntelis.Playground</RootNamespace>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="$(AvalonEditVersion)" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="$(NetFrameworkReferenceAssembliesVersion)" PrivateAssets="all" />
+    <ProjectReference Include="..\..\src\SsmsIntelis.Core\SsmsIntelis.Core.csproj" />
+    <ProjectReference Include="..\..\tests\SsmsIntelis.TestKit\SsmsIntelis.TestKit.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Sql.xshd" LogicalName="SsmsIntelis.Playground.Sql.xshd" />
+  </ItemGroup>
+</Project>

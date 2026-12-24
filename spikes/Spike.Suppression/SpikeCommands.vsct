@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <!-- Tools > Spike Suppression. Mouse-only: no key bindings, so the spike never interferes with the keystroke scenarios. -->
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidSpikeSuppressionPkg">
+    <Menus>
+      <Menu guid="guidSpikeSuppressionCmdSet" id="SpikeSubMenu" priority="0x0100" type="Menu">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ToolsGroup" />
+        <Strings>
+          <ButtonText>Spike Suppression</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidSpikeSuppressionCmdSet" id="ToolsGroup" priority="0x0600">
+        <Parent guid="guidSHLMainMenu" id="IDM_VS_MENU_TOOLS" />
+      </Group>
+      <Group guid="guidSpikeSuppressionCmdSet" id="ModeGroup" priority="0x0100">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="SpikeSubMenu" />
+      </Group>
+      <Group guid="guidSpikeSuppressionCmdSet" id="ToolGroup" priority="0x0200">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="SpikeSubMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdPassthrough" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Passthrough (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdR1" priority="0x0101" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Rung R1 (command + dismiss)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdR2" priority="0x0102" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Rung R2 (MEF interception)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdR3" priority="0x0103" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ModeGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Rung R3 (auto-list setting, needs enableR3)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdDiagnostics" priority="0x0100" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ToolGroup" />
+        <CommandFlag>DynamicVisibility</CommandFlag>
+        <Strings><ButtonText>Per-key diagnostics (toggle)</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdProbeChain" priority="0x0101" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ToolGroup" />
+        <Strings><ButtonText>Probe command chain now</ButtonText></Strings>
+      </Button>
+      <Button guid="guidSpikeSuppressionCmdSet" id="CmdDumpState" priority="0x0102" type="Button">
+        <Parent guid="guidSpikeSuppressionCmdSet" id="ToolGroup" />
+        <Strings><ButtonText>Dump state to log</ButtonText></Strings>
+      </Button>
+    </Buttons>
+  </Commands>
+
+  <Symbols>
+    <GuidSymbol name="guidSpikeSuppressionPkg" value="{b72e5d18-3c4a-4f9b-8e61-0d5c9a7f3b42}" />
+    <GuidSymbol name="guidSpikeSuppressionCmdSet" value="{5c0e9a31-7d24-4b8f-a6e3-91d2c4b7f058}">
+      <IDSymbol name="ToolsGroup" value="0x1000" />
+      <IDSymbol name="SpikeSubMenu" value="0x1100" />
+      <IDSymbol name="ModeGroup" value="0x1200" />
+      <IDSymbol name="ToolGroup" value="0x1300" />
+      <IDSymbol name="CmdPassthrough" value="0x0100" />
+      <IDSymbol name="CmdR1" value="0x0101" />
+      <IDSymbol name="CmdR2" value="0x0102" />
+      <IDSymbol name="CmdR3" value="0x0103" />
+      <IDSymbol name="CmdDiagnostics" value="0x0104" />
+      <IDSymbol name="CmdProbeChain" value="0x0105" />
+      <IDSymbol name="CmdDumpState" value="0x0106" />
+    </GuidSymbol>
+  </Symbols>
+</CommandTable>

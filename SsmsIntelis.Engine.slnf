@@ -1,0 +1,18 @@
+{
+  "solution": {
+    "path": "SsmsIntelis.sln",
+    "projects": [
+      "src\\SsmsIntelis.Core\\SsmsIntelis.Core.csproj",
+      "tests\\SsmsIntelis.TestKit\\SsmsIntelis.TestKit.csproj",
+      "tests\\SsmsIntelis.Core.Tests\\SsmsIntelis.Core.Tests.csproj",
+      "tools\\CatalogGen\\CatalogGen.csproj",
+      "tests\\SsmsIntelis.CatalogGen.Tests\\SsmsIntelis.CatalogGen.Tests.csproj",
+      "tests\\SsmsIntelis.Benchmarks\\SsmsIntelis.Benchmarks.csproj",
+      "tests\\SsmsIntelis.Corpus\\SsmsIntelis.Corpus.csproj",
+      "src\\SsmsIntelis.Metadata\\SsmsIntelis.Metadata.csproj",
+      "src\\SsmsIntelis.Host\\SsmsIntelis.Host.csproj",
+      "tests\\SsmsIntelis.Host.Tests\\SsmsIntelis.Host.Tests.csproj",
+      "tests\\SsmsIntelis.Metadata.Tests\\SsmsIntelis.Metadata.Tests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+NAME	FLAGS
+binary	len
+char	len
+datetime2	scale
+datetimeoffset	scale
+decimal	prec,scale
+float	prec
+nchar	len
+numeric	prec,scale
+nvarchar	len,max
+time	scale
+varbinary	len,max
+varchar	len,max
+vector	len

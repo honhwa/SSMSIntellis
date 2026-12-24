@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\..\eng\Engine.props" />
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>SsmsIntelis.Metadata</RootNamespace>
+    <AssemblyName>SsmsIntelis.Metadata</AssemblyName>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- SqlClient is allowed here only (used from Loading/ in META-003; guarded by SqlClientConfinementTests). -->
+    <AllowSqlClient>true</AllowSqlClient>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SsmsIntelis.Core\SsmsIntelis.Core.csproj" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="$(MicrosoftDataSqlClientHostVersion)" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SsmsIntelis.Metadata.Tests" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)..\..\eng\Engine.targets" />
+</Project>

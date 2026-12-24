@@ -1,0 +1,54 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.40000.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spike.Attach", "Spike.Attach\Spike.Attach.csproj", "{11A2B3C4-D5E6-4F70-8192-A3B4C5D6E7F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spike.Suppression", "Spike.Suppression\Spike.Suppression.csproj", "{22B3C4D5-E6F7-4081-92A3-B4C5D6E7F809}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spike.Connection", "Spike.Connection\Spike.Connection.csproj", "{33C4D5E6-F708-4192-A3B4-C5D6E7F8091A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spike.Entra", "Spike.Entra\Spike.Entra.csproj", "{44D5E6F7-0819-42A3-B4C5-D6E7F8091A2B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spike.Copilot", "Spike.Copilot\Spike.Copilot.csproj", "{66F70819-2A3B-44C5-D6E7-F8091A2B3C4D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Spike.AsyncCompletion", "Spike.AsyncCompletion\Spike.AsyncCompletion.csproj", "{7708192A-3B4C-45D6-E7F8-091A2B3C4D5E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Spike.Entra.Sql", "Spike.Entra.Sql\Spike.Entra.Sql.csproj", "{55E6F708-192A-43B4-C5D6-E7F8091A2B3C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{11A2B3C4-D5E6-4F70-8192-A3B4C5D6E7F8}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{11A2B3C4-D5E6-4F70-8192-A3B4C5D6E7F8}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{11A2B3C4-D5E6-4F70-8192-A3B4C5D6E7F8}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{11A2B3C4-D5E6-4F70-8192-A3B4C5D6E7F8}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{22B3C4D5-E6F7-4081-92A3-B4C5D6E7F809}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{22B3C4D5-E6F7-4081-92A3-B4C5D6E7F809}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{22B3C4D5-E6F7-4081-92A3-B4C5D6E7F809}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{22B3C4D5-E6F7-4081-92A3-B4C5D6E7F809}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{33C4D5E6-F708-4192-A3B4-C5D6E7F8091A}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{33C4D5E6-F708-4192-A3B4-C5D6E7F8091A}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{33C4D5E6-F708-4192-A3B4-C5D6E7F8091A}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{33C4D5E6-F708-4192-A3B4-C5D6E7F8091A}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{44D5E6F7-0819-42A3-B4C5-D6E7F8091A2B}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{44D5E6F7-0819-42A3-B4C5-D6E7F8091A2B}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{44D5E6F7-0819-42A3-B4C5-D6E7F8091A2B}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{44D5E6F7-0819-42A3-B4C5-D6E7F8091A2B}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{66F70819-2A3B-44C5-D6E7-F8091A2B3C4D}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{66F70819-2A3B-44C5-D6E7-F8091A2B3C4D}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{66F70819-2A3B-44C5-D6E7-F8091A2B3C4D}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{66F70819-2A3B-44C5-D6E7-F8091A2B3C4D}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{7708192A-3B4C-45D6-E7F8-091A2B3C4D5E}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{7708192A-3B4C-45D6-E7F8-091A2B3C4D5E}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{7708192A-3B4C-45D6-E7F8-091A2B3C4D5E}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{7708192A-3B4C-45D6-E7F8-091A2B3C4D5E}.Release|Any CPU.Build.0 = Release|AnyCPU
+		{55E6F708-192A-43B4-C5D6-E7F8091A2B3C}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{55E6F708-192A-43B4-C5D6-E7F8091A2B3C}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{55E6F708-192A-43B4-C5D6-E7F8091A2B3C}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{55E6F708-192A-43B4-C5D6-E7F8091A2B3C}.Release|Any CPU.Build.0 = Release|AnyCPU
+	EndGlobalSection
+EndGlobal

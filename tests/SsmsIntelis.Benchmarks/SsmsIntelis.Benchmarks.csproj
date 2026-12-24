@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net10.0;net48</TargetFrameworks>
+    <RootNamespace>SsmsIntelis.Benchmarks</RootNamespace>
+    <AssemblyName>SsmsIntelis.Benchmarks</AssemblyName>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SsmsIntelis.Core\SsmsIntelis.Core.csproj" />
+    <ProjectReference Include="..\..\src\SsmsIntelis.Metadata\SsmsIntelis.Metadata.csproj" />
+    <ProjectReference Include="..\..\src\SsmsIntelis.Host\SsmsIntelis.Host.csproj" />
+    <ProjectReference Include="..\SsmsIntelis.TestKit\SsmsIntelis.TestKit.csproj" />
+    <PackageReference Include="BenchmarkDotNet" Version="$(BenchmarkDotNetVersion)" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="$(NetFrameworkReferenceAssembliesVersion)" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+    <PackageReference Include="System.Memory" Version="$(SystemMemoryHostVersion)" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="budgets.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\script5k.sql" CopyToOutputDirectory="PreserveNewest" LinkBase="Data" />
+    <None Include="Data\snippets1000.json" CopyToOutputDirectory="PreserveNewest" LinkBase="Data" />
+  </ItemGroup>
+</Project>

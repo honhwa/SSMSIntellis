@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(MSBuildThisFileDirectory)..\..\eng\Engine.props" />
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>SsmsIntelis.Core</RootNamespace>
+    <AssemblyName>SsmsIntelis.Core</AssemblyName>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Memory" Version="$(SystemMemoryVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SsmsIntelis.Core.Tests" />
+    <InternalsVisibleTo Include="SsmsIntelis.Benchmarks" />
+    <InternalsVisibleTo Include="SsmsIntelis.Corpus" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Catalog\BuiltinCatalog.txt" LogicalName="SsmsIntelis.Core.Catalog.BuiltinCatalog.txt" />
+    <EmbeddedResource Include="Snippets\DefaultSnippets.json" LogicalName="SsmsIntelis.Core.Snippets.DefaultSnippets.json" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)..\..\eng\Engine.targets" />
+</Project>

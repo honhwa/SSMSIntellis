@@ -1,0 +1,14 @@
+<Project>
+  <!-- Host-dependency guard (D-014, E1). Imported explicitly by engine projects after the SDK targets. -->
+  <Target Name="SsmsiHostDependencyGuard" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_SsmsiForbidden Include="@(ReferencePath)"
+                       Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^(Microsoft\.VisualStudio\.|Microsoft\.SqlServer\.|SqlWorkbench\.|EnvDTE)')) And !('$(AllowSqlClient)' == 'true' And '%(Filename)' == 'Microsoft.SqlServer.Server')" />
+      <_SsmsiForbidden Include="@(ReferencePath)"
+                       Condition="'$(AllowSqlClient)' != 'true' And $([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^Microsoft\.Data\.SqlClient'))" />
+    </ItemGroup>
+    <Error Condition="'@(_SsmsiForbidden)' != ''"
+           Code="SSMSI001"
+           Text="%(_SsmsiForbidden.Filename)%(_SsmsiForbidden.Extension) is not allowed in an engine project" />
+  </Target>
+</Project>
