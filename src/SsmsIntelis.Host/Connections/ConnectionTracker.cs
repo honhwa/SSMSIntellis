@@ -230,6 +230,8 @@ namespace SsmsIntelis.Host.Connections
             if (key.Equals(fr.Key)) return; // the service event also fires on tab switch
 
             fr.Key = key;
+            // Names only (the database is already in other log lines); shows which database a window switched to and why.
+            Log("window-db id=" + ShortId(f.FrameId) + " db=" + (db.Length == 0 ? "(pending)" : db) + " source=" + f.Source);
             if (db.Length == 0)
             {
                 // F4: pending until the database arrives; no load.
@@ -398,6 +400,8 @@ namespace SsmsIntelis.Host.Connections
         }
 
         private void Log(string m) { try { _log?.Invoke(m); } catch { } }
+
+        private static string ShortId(string? id) => string.IsNullOrEmpty(id) ? "-" : id!.Length <= 8 ? id! : id!.Substring(0, 8);
 
         private static Func<CancellationToken, Task<DbConnection>> DefaultFactory(ConnectionFacts f, ConnectionKey key)
         {
