@@ -46,17 +46,50 @@ namespace SsmsIntelis.Vsix.Editor
             return Next.QueryStatus(ref pguidCmdGroup, cCmds, prgCmds, pCmdText);
         }
 
+        // Freeze diagnosis (owner report 2026-12-28): time spent in our own code per command, excluding the rest of the chain
+        // (editor, other extensions). Logged only when slow; no text, only the command id and milliseconds.
+        private static readonly long SlowOursTicks = Stopwatch.Frequency / 20;   // 50 ms
+        private static readonly long SlowTotalTicks = Stopwatch.Frequency;       // 1 s
+        private long _nextTicks;
+
         public int Exec(ref Guid pguidCmdGroup, uint nCmdID, uint nCmdexecopt, IntPtr pvaIn, IntPtr pvaOut)
+        {
+            long start = Stopwatch.GetTimestamp();
+            long nextBefore = _nextTicks;
+            try
+            {
+                return ExecCore(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+            }
+            finally
+            {
+                long total = Stopwatch.GetTimestamp() - start;
+                long next = _nextTicks - nextBefore;
+                long ours = total - next;
+                if (ours > SlowOursTicks || total > SlowTotalTicks)
+                    Log.Info("ui-slow\top=command\tcmd=" + nCmdID + "\toursMs=" + Ms(ours) + "\tchainMs=" + Ms(next) + "\ttotalMs=" + Ms(total));
+            }
+        }
+
+        private static long Ms(long ticks) => ticks * 1000 / Stopwatch.Frequency;
+
+        private int NextExec(ref Guid pguidCmdGroup, uint nCmdID, uint nCmdexecopt, IntPtr pvaIn, IntPtr pvaOut)
+        {
+            long s = Stopwatch.GetTimestamp();
+            try { return Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut); }
+            finally { _nextTicks += Stopwatch.GetTimestamp() - s; }
+        }
+
+        private int ExecCore(ref Guid pguidCmdGroup, uint nCmdID, uint nCmdexecopt, IntPtr pvaIn, IntPtr pvaOut)
         {
             if (!IntelisRuntime.Enabled)
             {
                 // P-22: full passthrough; a placeholder session left from before the toggle just ends.
                 if (_view.Placeholders.IsActive) EndPlaceholders("disabled");
-                return Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+                return NextExec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
             }
 
             if (pguidCmdGroup != VSConstants.VSStd2K)
-                return Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+                return NextExec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
 
             if (_view.Placeholders.IsActive && TryMapSessionKey(nCmdID, out SessionKey key) && HandlePlaceholderKey(key))
                 return VSConstants.S_OK;
@@ -71,7 +104,7 @@ namespace SsmsIntelis.Vsix.Editor
                 catch (Exception ex)
                 {
                     Log.Error("CommandFilter.ListCommand", ex);
-                    return Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+                    return NextExec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
                 }
             }
 
@@ -83,7 +116,7 @@ namespace SsmsIntelis.Vsix.Editor
                 try { lineBefore = _view.View.Caret.Position.BufferPosition.GetContainingLine().LineNumber; }
                 catch (Exception ex) { Log.Error("CommandFilter.KeywordCase", ex); }
 
-                int hrReturn = Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+                int hrReturn = NextExec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
                 try
                 {
                     if (lineBefore >= 0 && _view.View.Caret.Position.BufferPosition.GetContainingLine().LineNumber == lineBefore + 1)
@@ -95,7 +128,7 @@ namespace SsmsIntelis.Vsix.Editor
             }
 
             if (nCmdID != (uint)VSConstants.VSStd2KCmdID.TYPECHAR)
-                return Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+                return NextExec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
 
             if (_view.TypeOver.HasEntries && pvaIn != IntPtr.Zero && TryTypeOver(pvaIn)) return VSConstants.S_OK;
 
@@ -103,7 +136,7 @@ namespace SsmsIntelis.Vsix.Editor
             IAsyncCompletionSession before = null;
             try { before = IntelisRuntime.Broker?.GetSession(_view.View); } catch (Exception ex) { Log.Error("CommandFilter.GetSession", ex); }
 
-            int hr = Next.Exec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
+            int hr = NextExec(ref pguidCmdGroup, nCmdID, nCmdexecopt, pvaIn, pvaOut);
             if (pvaIn == IntPtr.Zero) return hr;
 
             try

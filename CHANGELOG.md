@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.15 (2026-12-28)
+
+### Added
+- Freeze diagnostics: the log records when the SSMS UI is blocked for more than 1 second (`ui-stall`, with garbage collection count and memory), and when SSMSIntellis's own key handling takes more than 50 ms (`ui-slow`, split into our time and the rest of the editor chain). Milliseconds and command ids only.
+
 ## 0.0.14 (2026-12-28)
 
 ### Fixed

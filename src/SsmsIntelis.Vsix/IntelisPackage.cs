@@ -94,6 +94,7 @@ namespace SsmsIntelis.Vsix
                 if (disabledReason == null)
                 {
                     StatusPresenter.Start();
+                    UiStallWatch.Start();
                     ConnectionBridge.Start(JoinableTaskFactory);
 #pragma warning disable VSSDK007 // fire-and-forget by design; the body catches and logs everything
                     _ = JoinableTaskFactory.RunAsync(() => IntelisCommands.CheckChordsAsync(JoinableTaskFactory));

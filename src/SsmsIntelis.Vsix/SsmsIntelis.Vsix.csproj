@@ -93,6 +93,7 @@
     <Compile Include="IntelisPackage.cs" />
     <Compile Include="LoadMarker.cs" />
     <Compile Include="Infrastructure\Log.cs" />
+    <Compile Include="Infrastructure\UiStallWatch.cs" />
     <Compile Include="Infrastructure\Guards.cs" />
     <Compile Include="Infrastructure\IntelisRuntime.cs" />
     <Compile Include="Editor\ViewSession.cs" />
