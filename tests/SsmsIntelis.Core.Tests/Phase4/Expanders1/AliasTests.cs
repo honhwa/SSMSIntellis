@@ -71,6 +71,13 @@ namespace SsmsIntelis.Core.Tests.Phase4.Expanders1
             Assert.Equal("MPGI1", Next("MiddleLayer", "PaymentGroup.Item")); // same table twice still numbers
         }
 
+        // Owner request 2026-12-28: a keyword alias first drops the schema initial, then numbers.
+        [Fact] public void Schema_prefix_keyword_drops_initial() => Assert.Equal("S", Upper("Approved", "State"));
+        [Fact] public void Schema_prefix_keyword_then_numbers() =>
+            Assert.Equal("S1", Upper("Approved", "State", new System.Collections.Generic.List<string> { "S" }));
+        [Fact] public void Schema_prefix_keyword_insert() => Assert.Equal("State s", AliasGenerator.Compose("State", "Approved", "State", new AliasOptions(), null));
+        [Fact] public void Schema_prefix_non_keyword_kept() => Assert.Equal("AI", Upper("Approved", "Item"));
+
         [Fact] public void Schema_prefix_not_for_dbo_or_no_schema()
         {
             Assert.Equal("SOH", Upper("dbo", "SalesOrderHeader"));

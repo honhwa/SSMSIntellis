@@ -23,6 +23,7 @@ namespace SsmsIntelis.Core.Expanders
             int cap = (custom != null ? custom.Length : name.Length) + Spare;
             Span<char> alias = cap <= AliasStack ? stackalloc char[AliasStack] : new char[cap];
             int n = Fill(alias, custom, schema, name, options);
+            n = DropKeywordPrefix(alias, n, custom == null && options.SchemaPrefix && SchemaInitial(schema) != '\0');
             n = MakeUnique(alias, n, used);
             return alias.Slice(0, n).ToString();
         }
@@ -39,6 +40,7 @@ namespace SsmsIntelis.Core.Expanders
             int cap = (custom != null ? custom.Length : name.Length) + Spare;
             Span<char> alias = cap <= AliasStack ? stackalloc char[AliasStack] : new char[cap];
             int n = Fill(alias, custom, schema, name, options);
+            n = DropKeywordPrefix(alias, n, custom == null && options.SchemaPrefix && SchemaInitial(schema) != '\0');
             n = MakeUnique(alias, n, used);
 
             string sep = options.IncludeAs ? " AS " : " ";
@@ -83,6 +85,16 @@ namespace SsmsIntelis.Core.Expanders
 
             return n;
         }
+
+        // Approved.State gives "as", a reserved word: use the alias without the schema initial ("s") before numbering.
+        private static int DropKeywordPrefix(Span<char> alias, int n, bool prefixed)
+        {
+            if (!prefixed || n < 2 || !IsReserved(alias.Slice(0, n)) || IsReserved(alias.Slice(1, n - 1))) return n;
+            alias.Slice(1, n - 1).CopyTo(alias);
+            return n - 1;
+        }
+
+        private static bool IsReserved(ReadOnlySpan<char> alias) => KeywordTable.TryGet(alias, out Keyword kw) && KeywordTable.IsReserved(kw);
 
         // First letter of the schema, lower case; '\0' for no schema, dbo, or a schema without letters.
         private static char SchemaInitial(string? schema)
@@ -193,7 +205,7 @@ namespace SsmsIntelis.Core.Expanders
 
         private static bool Conflicts(ReadOnlySpan<char> alias, List<string>? used)
         {
-            if (KeywordTable.TryGet(alias, out Keyword kw) && KeywordTable.IsReserved(kw)) return true;
+            if (IsReserved(alias)) return true;
             if (used == null) return false;
             for (int i = 0; i < used.Count; i++)
             {

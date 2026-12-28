@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.14 (2026-12-28)
+
+### Fixed
+- When the schema initial makes the alias a reserved word (`Approved.State` would give `AS`), the alias is used without the initial (`S`), and only then numbered.
+
+### Added
+- The log records when a query window switches database (database names only), to help diagnose empty suggestion lists.
+
 ## 0.0.13 (2026-12-28)
 
 ### Changed
