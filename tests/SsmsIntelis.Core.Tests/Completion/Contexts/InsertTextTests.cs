@@ -54,7 +54,7 @@ namespace SsmsIntelis.Core.Tests.Completion.Contexts
         public void Insert_non_default_schema_is_qualified()
         {
             var r = CompletionAssert.Run("SELECT * FROM Ord|");
-            Assert.Equal("Sales.Orders o", r.Items[1].InsertText);
+            Assert.Equal("Sales.Orders so", r.Items[1].InsertText);
         }
     }
 }

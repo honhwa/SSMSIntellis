@@ -29,7 +29,7 @@ namespace SsmsIntelis.Core.Tests.Completion.Contexts
         public void Rank_non_default_schema_item_inserts_qualified_name()
         {
             var r = CompletionAssert.Run("SELECT * FROM Ord|");
-            Assert.Equal("Sales.Orders o", r.Items[1].InsertText);
+            Assert.Equal("Sales.Orders so", r.Items[1].InsertText);
         }
 
         [Fact]

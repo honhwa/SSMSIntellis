@@ -44,6 +44,10 @@ Alias examples:
 | `SalesOrderHeader` | `soh` |
 | `Orders` when `o` already exists | `o1` |
 | `[Common.PaymentGroup.PaymentCalculation]` | `cpgpc` |
+| `Approved.[PaymentGroup.Item]` | `apgi` |
+| `MiddleLayer.[PaymentGroup.Item]` | `mpgi` |
+
+Aliases start with the schema's first letter, except for `dbo` (option *Alias schema prefix*).
 
 ## Snippets
 
@@ -155,6 +159,7 @@ Find these under Tools > Options > SSMSIntellis > General. Connection options ap
 | Add table aliases | Append an alias after a table, view or synonym in FROM/JOIN. | On |
 | Alias with AS | Write AS before the alias. | Off |
 | Alias case | Letter case of generated aliases: Lower (`soh`) or Upper (`SOH`). Custom aliases are used as typed. | Lower |
+| Alias schema prefix | Start the alias with the schema's first letter (`Approved.Item` → `ai`). Not used for `dbo`. | On |
 | Alias ignore prefixes | Name prefixes skipped when building an alias, separated by `;`. | `tbl;vw` |
 | Custom aliases | Fixed aliases: `schema.name=alias;name=alias`. Invalid entries are ignored. | Empty |
 | Qualify columns | When suggested columns carry their table alias: Never, WhenAmbiguous or Always. | WhenAmbiguous |

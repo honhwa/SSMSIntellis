@@ -132,11 +132,15 @@ namespace SsmsIntelis.Core.Completion
         /// <summary>Letter case of generated aliases; Custom aliases are used as typed (default Lower).</summary>
         public AliasCase Case { get; set; } = AliasCase.Lower;
 
+        /// <summary>Start the alias with the schema's first letter (Approved.Item → ai); not for dbo or when there is no schema (default true).</summary>
+        public bool SchemaPrefix { get; set; } = true;
+
         internal AliasOptions Clone()
         {
             return new AliasOptions
             {
                 Case = Case,
+                SchemaPrefix = SchemaPrefix,
                 Enabled = Enabled,
                 IncludeAs = IncludeAs,
                 IgnorePrefixes = IgnorePrefixes,

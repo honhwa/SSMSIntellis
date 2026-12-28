@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.13 (2026-12-28)
+
+### Changed
+- Table aliases start with the schema's first letter: `Approved.[PaymentGroup.Item] APGI`, `MiddleLayer.[PaymentGroup.Item] MPGI`, `Finances.Accounting FA`. Not used for `dbo`. Option: *Alias schema prefix* (on by default).
+
 ## 0.0.12 (2026-12-24)
 
 ### Fixed

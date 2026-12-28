@@ -25,8 +25,8 @@ namespace SsmsIntelis.Core.Tests.Phase4.Expanders1
         [Fact] public void Delete_target_no_alias() => Assert.Equal("Orders", Insert("DELETE FROM dbo.Ord|", "Orders"));
         [Fact] public void Insert_target_no_alias() => Assert.Equal("Orders", Insert("INSERT INTO dbo.Ord|", "Orders", Opts(o => o.ExpandInsert = false)));
         [Fact] public void Member_position_gets_alias() => Assert.Equal("Orders o", Insert("SELECT * FROM dbo.Ord|", "Orders"));
-        [Fact] public void Schema_qualified_default_schema_other() => Assert.Equal("Orders o", Insert("SELECT * FROM Sales.Ord|", "Orders"));
-        [Fact] public void Other_schema_insert_keeps_schema() => Assert.Equal("Sales.Regions r", Insert("SELECT * FROM Regio|", "Regions"));
+        [Fact] public void Schema_qualified_default_schema_other() => Assert.Equal("Orders so", Insert("SELECT * FROM Sales.Ord|", "Orders"));
+        [Fact] public void Other_schema_insert_keeps_schema() => Assert.Equal("Sales.Regions sr", Insert("SELECT * FROM Regio|", "Regions"));
         [Fact] public void Include_as() => Assert.Equal("Orders AS o", Insert("SELECT * FROM Ord|", "Orders", Opts(o => o.Alias.IncludeAs = true)));
         [Fact] public void Alias_disabled() => Assert.Equal("Orders", Insert("SELECT * FROM Ord|", "Orders", Opts(o => o.Alias.Enabled = false)));
         [Fact] public void Prefix_ignored_by_default() => Assert.Equal("TBL_Contact c", Insert("SELECT * FROM TBL_Con|", "TBL_Contact"));
@@ -54,9 +54,43 @@ namespace SsmsIntelis.Core.Tests.Phase4.Expanders1
 
         private static CompletionOptions Upper(Action<CompletionOptions> more = null) => Opts(o => { o.Alias.Case = AliasCase.Upper; more?.Invoke(o); });
         private static AliasOptions UpperAlias() => new AliasOptions { Case = AliasCase.Upper };
+
+        // Owner request 2026-12-28: the schema's first letter starts the alias, except dbo.
+        private static string Upper(string schema, string name, System.Collections.Generic.List<string> used = null) =>
+            AliasGenerator.Generate(schema, name, UpperAlias(), used);
+
+        [Fact] public void Schema_prefix_owner_example()
+        {
+            var used = new System.Collections.Generic.List<string>();
+            string Next(string schema, string name) { string a = Upper(schema, name, used); used.Add(a); return a; }
+            Assert.Equal("AI", Next("Approved", "Item"));
+            Assert.Equal("APGI", Next("Approved", "PaymentGroup.Item"));
+            Assert.Equal("APGIL", Next("Approved", "PaymentGroup.Item.Line"));
+            Assert.Equal("MPGI", Next("MiddleLayer", "PaymentGroup.Item"));
+            Assert.Equal("FA", Next("Finances", "Accounting"));
+            Assert.Equal("MPGI1", Next("MiddleLayer", "PaymentGroup.Item")); // same table twice still numbers
+        }
+
+        [Fact] public void Schema_prefix_not_for_dbo_or_no_schema()
+        {
+            Assert.Equal("SOH", Upper("dbo", "SalesOrderHeader"));
+            Assert.Equal("SOH", Upper("DBO", "SalesOrderHeader"));
+            Assert.Equal("SOH", Upper(null, "SalesOrderHeader"));
+            Assert.Equal("T", Upper(null, "#temp"));
+        }
+
+        [Fact] public void Schema_prefix_can_be_turned_off() =>
+            Assert.Equal("PGI", AliasGenerator.Generate("Approved", "PaymentGroup.Item", new AliasOptions { Case = AliasCase.Upper, SchemaPrefix = false }, null));
+
+        [Fact] public void Schema_prefix_does_not_change_custom_alias() =>
+            Assert.Equal("x", AliasGenerator.Generate("Approved", "Item",
+                new AliasOptions { Custom = new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase) { ["Approved.Item"] = "x" } }, null));
+
+        [Fact] public void Schema_prefix_lower_case_and_insert_text() =>
+            Assert.Equal("Item ai", AliasGenerator.Compose("Item", "Approved", "Item", new AliasOptions(), null));
         private static System.Collections.Generic.List<string> Used(params string[] s) => new System.Collections.Generic.List<string>(s);
 
-        [Fact] public void Upper_case_alias() => Assert.Equal("Item I", AliasGenerator.Compose("Item", "Subsidy", "Item", UpperAlias(), null));
+        [Fact] public void Upper_case_alias() => Assert.Equal("Item SI", AliasGenerator.Compose("Item", "Subsidy", "Item", UpperAlias(), null));
         [Fact] public void Upper_case_multiword() => Assert.Equal("OrderLines OL", Insert("SELECT * FROM Ord|", "OrderLines", Upper()));
         [Fact] public void Upper_case_prefix_ignored() => Assert.Equal("TBL_Contact C", Insert("SELECT * FROM TBL_Con|", "TBL_Contact", Upper()));
         [Fact] public void Upper_case_with_as() => Assert.Equal("Orders AS O", Insert("SELECT * FROM Ord|", "Orders", Upper(o => o.Alias.IncludeAs = true)));

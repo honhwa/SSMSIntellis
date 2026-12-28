@@ -79,7 +79,7 @@ namespace SsmsIntelis.Core.Tests.Phase4.CrossDb
 
         [Fact]
         public void Owner_case_object_insert_text_is_bracketed() =>
-            CompletionAssert.ItemInsertText("SELECT * FROM AgricultureSubsidy.Subsidy.|", Make(), "Common.PaymentGroup.PaymentCalculation", "[Common.PaymentGroup.PaymentCalculation] cpgpc");
+            CompletionAssert.ItemInsertText("SELECT * FROM AgricultureSubsidy.Subsidy.|", Make(), "Common.PaymentGroup.PaymentCalculation", "[Common.PaymentGroup.PaymentCalculation] scpgpc");
 
         [Fact]
         public void Owner_case_schema_item_detail_is_database_name() =>

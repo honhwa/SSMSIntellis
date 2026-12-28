@@ -66,6 +66,9 @@ namespace SsmsIntelis.Vsix.Options
         [Category(Expansions), DisplayName("Alias case"), Description("Letter case of generated aliases: Lower (soh) or Upper (SOH). Custom aliases are used as typed.")]
         public AliasCase AliasCase { get; set; } = AliasCase.Lower;
 
+        [Category(Expansions), DisplayName("Alias schema prefix"), Description("Start the alias with the schema's first letter: Approved.[PaymentGroup.Item] APGI, MiddleLayer.[PaymentGroup.Item] MPGI. Not used for dbo.")]
+        public bool AliasSchemaPrefix { get; set; } = true;
+
         [Category(Expansions), DisplayName("Alias ignore prefixes"), Description("Name prefixes skipped when building an alias, separated by ';' (default tbl;vw).")]
         public string AliasIgnorePrefixes { get; set; } = IntelisOptions.DefaultAliasIgnorePrefixes;
 
@@ -120,7 +123,7 @@ namespace SsmsIntelis.Vsix.Options
                 expandStar: ExpandStar, expandInsert: ExpandInsert, insertIncludeIdentity: InsertIncludeIdentity, expandExec: ExpandExec,
                 joinConditions: JoinConditions, crossDatabase: CrossDatabase, snippetsEnabled: SnippetsEnabled,
                 userSnippetFolder: UserSnippetFolder, teamSnippetFolder: TeamSnippetFolder,
-                maxReferencedDatabases: MaxReferencedDatabases, aliasCase: AliasCase, usageRanking: UsageRanking, uppercaseKeywords: UppercaseKeywords).Validate();
+                maxReferencedDatabases: MaxReferencedDatabases, aliasCase: AliasCase, usageRanking: UsageRanking, uppercaseKeywords: UppercaseKeywords, aliasSchemaPrefix: AliasSchemaPrefix).Validate();
 
         protected override void OnApply(PageApplyEventArgs e)
         {

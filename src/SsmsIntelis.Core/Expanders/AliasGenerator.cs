@@ -22,7 +22,7 @@ namespace SsmsIntelis.Core.Expanders
             string? custom = LookupCustom(schema, name, options);
             int cap = (custom != null ? custom.Length : name.Length) + Spare;
             Span<char> alias = cap <= AliasStack ? stackalloc char[AliasStack] : new char[cap];
-            int n = Fill(alias, custom, name, options);
+            int n = Fill(alias, custom, schema, name, options);
             n = MakeUnique(alias, n, used);
             return alias.Slice(0, n).ToString();
         }
@@ -38,7 +38,7 @@ namespace SsmsIntelis.Core.Expanders
             string? custom = LookupCustom(schema, name, options);
             int cap = (custom != null ? custom.Length : name.Length) + Spare;
             Span<char> alias = cap <= AliasStack ? stackalloc char[AliasStack] : new char[cap];
-            int n = Fill(alias, custom, name, options);
+            int n = Fill(alias, custom, schema, name, options);
             n = MakeUnique(alias, n, used);
 
             string sep = options.IncludeAs ? " AS " : " ";
@@ -63,7 +63,7 @@ namespace SsmsIntelis.Core.Expanders
             return buf.Slice(0, n).ToString();
         }
 
-        private static int Fill(Span<char> alias, string? custom, string name, AliasOptions options)
+        private static int Fill(Span<char> alias, string? custom, string? schema, string name, AliasOptions options)
         {
             if (custom != null)
             {
@@ -71,13 +71,29 @@ namespace SsmsIntelis.Core.Expanders
                 return custom.Length;
             }
 
-            int n = DeriveInto(alias, name.AsSpan(), options.IgnorePrefixes);
+            // Schema prefix: Approved.[PaymentGroup.Item] → apgi, MiddleLayer.[PaymentGroup.Item] → mpgi. Capacity: name.Length + Spare.
+            int p = 0;
+            char initial = options.SchemaPrefix ? SchemaInitial(schema) : '\0';
+            if (initial != '\0') alias[p++] = initial;
+            int n = p + DeriveInto(alias.Slice(p), name.AsSpan(), options.IgnorePrefixes);
             if (options.Case == AliasCase.Upper)
             {
                 for (int i = 0; i < n; i++) alias[i] = char.ToUpperInvariant(alias[i]);
             }
 
             return n;
+        }
+
+        // First letter of the schema, lower case; '\0' for no schema, dbo, or a schema without letters.
+        private static char SchemaInitial(string? schema)
+        {
+            if (string.IsNullOrEmpty(schema) || string.Equals(schema, "dbo", StringComparison.OrdinalIgnoreCase)) return '\0';
+            for (int i = 0; i < schema!.Length; i++)
+            {
+                if (char.IsLetter(schema[i])) return char.ToLowerInvariant(schema[i]);
+            }
+
+            return '\0';
         }
 
         private static string? LookupCustom(string? schema, string name, AliasOptions options)

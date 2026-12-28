@@ -50,8 +50,9 @@ namespace SsmsIntelis.Host.Options
             JoinRules joinConditions = JoinRules.All, bool crossDatabase = true, bool snippetsEnabled = true,
             string? userSnippetFolder = null, string? teamSnippetFolder = null, int maxReferencedDatabases = 8,
             AliasCase aliasCase = AliasCase.Lower, bool usageRanking = true,
-            bool uppercaseKeywords = true)
+            bool uppercaseKeywords = true, bool aliasSchemaPrefix = true)
         {
+            AliasSchemaPrefix = aliasSchemaPrefix;
             UppercaseKeywords = uppercaseKeywords;
             UsageRanking = usageRanking;
             AliasCase = aliasCase;
@@ -113,6 +114,8 @@ namespace SsmsIntelis.Host.Options
         public bool AliasIncludeAs { get; private set; }
         /// <summary>Letter case of generated aliases (default Lower).</summary>
         public AliasCase AliasCase { get; private set; }
+        /// <summary>Start generated aliases with the schema's first letter, except dbo (default true).</summary>
+        public bool AliasSchemaPrefix { get; private set; }
         /// <summary>Name prefixes ignored when building an alias, separated by ';', ',' or newline (default "tbl;vw").</summary>
         public string AliasIgnorePrefixes { get; private set; }
         /// <summary>Fixed aliases: <c>schema.name=alias;name=alias</c>; bad entries are dropped by <see cref="Validate"/>.</summary>
@@ -189,6 +192,7 @@ namespace SsmsIntelis.Host.Options
                 Enabled = v.AliasEnabled,
                 IncludeAs = v.AliasIncludeAs,
                 Case = v.AliasCase,
+                SchemaPrefix = v.AliasSchemaPrefix,
                 IgnorePrefixes = ParsePrefixes(v.AliasIgnorePrefixes).ToArray(),
                 Custom = ParseCustomAliases(v.CustomAliases),
             };
