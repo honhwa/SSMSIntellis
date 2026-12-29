@@ -20,7 +20,7 @@ namespace SsmsIntelis.Metadata.Service
         /// <summary>Minimum time between probes (or automatic load attempts) of one key.</summary>
         public static readonly TimeSpan Debounce = TimeSpan.FromSeconds(60);
 
-        /// <summary>Snapshots not activated for this long are evicted from memory.</summary>
+        /// <summary>Snapshots neither activated nor read for this long are evicted from memory.</summary>
         public static readonly TimeSpan IdleEviction = TimeSpan.FromMinutes(30);
 
         private sealed class KeyState
@@ -38,6 +38,7 @@ namespace SsmsIntelis.Metadata.Service
             public bool NoAccess;                     // under lock: DB offline / no access; not retried until Refresh(force)
             public DateTime LastCheck = DateTime.MinValue;
             public DateTime LastActivated;
+            public long LastReadTicks;                // Volatile only: last TryGetCatalog that returned a snapshot
         }
 
         private readonly ConcurrentDictionary<ConnectionKey, KeyState> _states = new ConcurrentDictionary<ConnectionKey, KeyState>();
@@ -82,12 +83,20 @@ namespace SsmsIntelis.Metadata.Service
             }
         }
 
-        /// <summary>Typing path: lock-free read of the current snapshot; null when none. No I/O, no allocation.</summary>
+        /// <summary>
+        /// Typing path: lock-free read of the current snapshot; null when none. No I/O, no allocation.
+        /// A successful read counts as use, so a window kept on one database is not idle-evicted while it is used.
+        /// </summary>
         public ISchemaCatalog? TryGetCatalog(ConnectionKey key)
         {
             if (key == null || !_states.TryGetValue(key, out var st)) return null;
-            return Volatile.Read(ref st.Current);
+            var snap = Volatile.Read(ref st.Current);
+            if (snap != null) Volatile.Write(ref st.LastReadTicks, _now().Ticks);
+            return snap;
         }
+
+        /// <summary>True while the key is tracked (loading or loaded); false after eviction. Lock-free.</summary>
+        public bool HasState(ConnectionKey key) => key != null && _states.TryGetValue(key, out var st) && !st.Evicted;
 
         /// <summary>The database list shared by all databases of (server, principal); empty when unknown.</summary>
         public IReadOnlyList<string> GetDatabases(ConnectionKey key)
@@ -165,6 +174,7 @@ namespace SsmsIntelis.Metadata.Service
                 CancellationTokenSource? cts;
                 lock (st) { st.Evicted = true; cts = st.Cts; st.Pending = null; }
                 Cancel(cts);
+                Log("metadata-evict\tdb=" + key.Database + "\treason=lru");
             }
             catch (Exception e) { Log("Evict failed: " + e.Message); }
         }
@@ -188,7 +198,7 @@ namespace SsmsIntelis.Metadata.Service
             return false;
         }
 
-        /// <summary>Drops snapshots idle for 30 minutes (disk files stay). Safe to call at any time.</summary>
+        /// <summary>Drops snapshots neither activated nor read for 30 minutes (disk files stay). Safe to call at any time.</summary>
         public void EvictExpired()
         {
             try
@@ -200,13 +210,16 @@ namespace SsmsIntelis.Metadata.Service
                     CancellationTokenSource? cts = null;
                     lock (st)
                     {
-                        if (now - st.LastActivated <= IdleEviction || st.Evicted) continue;
+                        long read = Volatile.Read(ref st.LastReadTicks);
+                        DateTime last = read > st.LastActivated.Ticks ? new DateTime(read, DateTimeKind.Utc) : st.LastActivated;
+                        if (now - last <= IdleEviction || st.Evicted || st.Running) continue;
                         st.Evicted = true;
                         cts = st.Cts;
                         st.Pending = null;
                     }
                     _states.TryRemove(kv.Key, out _);
                     Cancel(cts);
+                    Log("metadata-evict\tdb=" + kv.Key.Database + "\treason=idle");
                 }
             }
             catch (Exception e) { Log("Evict failed: " + e.Message); }

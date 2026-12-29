@@ -18,6 +18,8 @@ namespace SsmsIntelis.Host.Connections
     {
         /// <summary>Editor events beat polls received within this window (F3).</summary>
         public static readonly TimeSpan EditorWindow = TimeSpan.FromMilliseconds(500);
+        /// <summary>Minimum time between two self-heal activations of one window.</summary>
+        public static readonly TimeSpan ReactivateInterval = TimeSpan.FromSeconds(5);
 
         private sealed class Frame
         {
@@ -25,6 +27,8 @@ namespace SsmsIntelis.Host.Connections
             public volatile ConnectionStatus Base = ConnectionStatus.NotConnected;
             public bool LastWasDisconnect;
             public DateTime LastEditorUtc = DateTime.MinValue;
+            public long LastReactivateTicks;
+            public volatile ConnectionKey? NoHealKey;
             public volatile FrameReferences? Refs;
             public volatile CrossDatabaseCatalog? Wrapper;
         }
@@ -106,7 +110,7 @@ namespace SsmsIntelis.Host.Connections
             var k = fr.Key;
             if (k == null) return null;
             ISchemaCatalog? inner = _gw.TryGetCatalog(k);
-            if (inner == null) return null;
+            if (inner == null) { Reactivate(fr, k, "typing"); return null; }
             FrameReferences? refs = fr.Refs;
             if (refs == null) return inner;
             CrossDatabaseCatalog? w = fr.Wrapper;
@@ -131,6 +135,7 @@ namespace SsmsIntelis.Host.Connections
                 var cat = _gw.TryGetCatalog(k);
                 if (cat != null) return ConnectionStatus.Ready(cat.Objects.Count);
                 if (_failed.TryGetValue(k, out var why)) return ConnectionStatus.Failed(why);
+                Reactivate(fr, k, "status"); // the status bar polls the focused window: heals it even without typing
                 return fr.Base;
             }
             catch { return ConnectionStatus.NotConnected; }
@@ -141,9 +146,17 @@ namespace SsmsIntelis.Host.Connections
         {
             try
             {
-                var k = KeyFor(frameId);
+                if (frameId == null || !_frames.TryGetValue(frameId, out var fr)) return ConnectionStatus.NotConnected;
+                var k = fr.Key;
                 if (k == null || k.Database.Length == 0) return StatusFor(frameId);
                 _failed.TryRemove(k, out _);
+                // The snapshot may have been evicted while the window kept its key: re-create it first, or Refresh has nothing to reload.
+                var refs = fr.Refs;
+                if (refs != null && !_gw.HasState(k))
+                {
+                    Log("window-reactivate db=" + k.Database + " source=refresh");
+                    _gw.Activate(k, refs.Factory);
+                }
                 _gw.Refresh(k, force: true);
                 RefreshReferenced(frameId);
                 return StatusFor(frameId);
@@ -227,7 +240,12 @@ namespace SsmsIntelis.Host.Connections
                 ? f.UserName!
                 : "windows:" + (string.IsNullOrEmpty(f.UserName) ? Environment.UserDomainName + "\\" + Environment.UserName : f.UserName);
             var key = new ConnectionKey(f.Server, db, principal);
-            if (key.Equals(fr.Key)) return; // the service event also fires on tab switch
+            if (key.Equals(fr.Key))
+            {
+                // The service event also fires on tab switch: same key, nothing to do unless the snapshot was evicted meanwhile.
+                if (db.Length != 0) Reactivate(fr, key, "focus");
+                return;
+            }
 
             fr.Key = key;
             // Names only (the database is already in other log lines); shows which database a window switched to and why.
@@ -243,7 +261,38 @@ namespace SsmsIntelis.Host.Connections
             _failed.TryRemove(key, out _);
             var factory = _factoryBuilder(f, key);
             fr.Refs = new FrameReferences(f.FrameId, key, factory);
+            Interlocked.Exchange(ref fr.LastReactivateTicks, _now().Ticks);
             _gw.Activate(key, factory);
+        }
+
+        /// <summary>
+        /// Self-heal: the frame still has its key but the gateway has no snapshot (idle-evicted). Activate again (disk warm start,
+        /// then probe), at most once per <see cref="ReactivateInterval"/> per frame, off the calling thread.
+        /// </summary>
+        private void Reactivate(Frame fr, ConnectionKey key, string source)
+        {
+            try
+            {
+                var refs = fr.Refs;
+                if (refs == null || !key.Equals(refs.Key) || key.Equals(fr.NoHealKey) || _gw.HasState(key)) return;
+                long now = _now().Ticks;
+                long last = Interlocked.Read(ref fr.LastReactivateTicks);
+                if (now - last < ReactivateInterval.Ticks) return;
+                if (Interlocked.CompareExchange(ref fr.LastReactivateTicks, now, last) != last) return;
+                _executor(() =>
+                {
+                    try
+                    {
+                        if (_gw.HasState(key)) return;
+                        Log("window-reactivate db=" + key.Database + " source=" + source);
+                        _gw.Activate(key, refs.Factory);
+                        // A filtered key never gets state: stop retrying it until the window's key changes.
+                        if (!_gw.HasState(key)) fr.NoHealKey = key;
+                    }
+                    catch { }
+                });
+            }
+            catch { }
         }
 
         // ---- cross-database (D-028) ----

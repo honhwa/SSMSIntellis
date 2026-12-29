@@ -167,12 +167,38 @@ namespace SsmsIntelis.Metadata.Tests.Service
                 await Until(() => h.Svc.TryGetCatalog(a) != null);
                 h.Clock.Advance(TimeSpan.FromMinutes(29));
                 h.Svc.EvictExpired();
-                Assert.NotNull(h.Svc.TryGetCatalog(a));
-                h.Clock.Advance(TimeSpan.FromMinutes(2));
+                Assert.NotNull(h.Svc.TryGetCatalog(a)); // this read counts as use (minute 29)
+                h.Clock.Advance(TimeSpan.FromMinutes(31));
                 h.Svc.Activate(b, Factory); // eviction also runs on activation
                 Assert.Null(h.Svc.TryGetCatalog(a));
                 await Until(() => h.Svc.TryGetCatalog(b) != null);
                 await Until(() => File.Exists(h.Cache.GetPath(a.Server, a.Database, a.Principal))); // disk file stays
+            }
+        }
+
+        [Fact]
+        public async Task ReadsKeepASnapshotAliveWithoutActivation()
+        {
+            // Owner repro 2026-12-29: one window stayed on one database for 30+ minutes; Activate only runs on a database
+            // switch, so the snapshot in use was evicted. Reads (typing, status bar) must count as use.
+            using (var h = new Harness())
+            {
+                var a = Key("db1");
+                h.Svc.Activate(a, Factory);
+                await Until(() => h.Svc.TryGetCatalog(a) != null);
+                for (int i = 0; i < 6; i++)
+                {
+                    h.Clock.Advance(TimeSpan.FromMinutes(20));
+                    Assert.NotNull(h.Svc.TryGetCatalog(a));
+                    h.Svc.EvictExpired();
+                }
+                Assert.NotNull(h.Svc.TryGetCatalog(a));
+                h.Clock.Advance(TimeSpan.FromMinutes(31));
+                h.Svc.EvictExpired();
+                Assert.Null(h.Svc.TryGetCatalog(a));
+                // After eviction Refresh has no state; Activate re-creates it from disk.
+                h.Svc.Activate(a, Factory);
+                await Until(() => h.Svc.TryGetCatalog(a) != null);
             }
         }
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.17 (2026-12-29)
+
+### Fixed
+- Suggestions no longer stop after a query window stays on the same database for 30 minutes. The metadata in use was dropped from memory as idle, because only a database switch counted as use; reading it now counts too. A window whose metadata was dropped reloads it (from the disk cache) on the next keystroke, focus, status bar update or Refresh, instead of staying at "Loading" (Refresh did nothing in that case).
+
+### Added
+- The log records when metadata is dropped from memory (`metadata-evict`, with the reason) and when a window reloads it (`window-reactivate`).
+
 ## 0.0.16 (2026-12-29)
 
 ### Changed

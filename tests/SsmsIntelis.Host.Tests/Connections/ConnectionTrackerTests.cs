@@ -25,8 +25,13 @@ namespace SsmsIntelis.Host.Tests.Connections
         public event Action<ConnectionKey, LoadStatus> SnapshotChanged;
         public bool PopupOpen { set { Popup = value; } }
         public ISchemaCatalog TryGetCatalog(ConnectionKey k) { lock (Catalogs) { return Catalogs.TryGetValue(k, out var c) ? c : null; } }
-        public void Activate(ConnectionKey k, Func<CancellationToken, Task<DbConnection>> f) { lock (Activations) { Activations.Add(k); Factories[k] = f; } }
-        public void Evict(ConnectionKey k) { lock (Evictions) Evictions.Add(k); }
+        public readonly HashSet<ConnectionKey> Known = new HashSet<ConnectionKey>();
+        public bool Filtered;
+        public bool HasState(ConnectionKey k) { lock (Known) return Known.Contains(k); }
+        public void Activate(ConnectionKey k, Func<CancellationToken, Task<DbConnection>> f) { lock (Activations) { Activations.Add(k); Factories[k] = f; } if (!Filtered) lock (Known) Known.Add(k); }
+        public void Evict(ConnectionKey k) { lock (Evictions) Evictions.Add(k); lock (Known) Known.Remove(k); lock (Catalogs) Catalogs.Remove(k); }
+        /// <summary>Simulates MetadataService idle eviction (no Evict call from the tracker).</summary>
+        public void IdleEvict(ConnectionKey k) { lock (Known) Known.Remove(k); lock (Catalogs) Catalogs.Remove(k); }
         public void Refresh(ConnectionKey k, bool force) { Assert.True(force); lock (Refreshes) Refreshes.Add(k); }
         public void NotifyBatchExecuted(ConnectionKey k, string t) { lock (Executed) Executed.Add(t); }
         public void Raise(ConnectionKey k, LoadStatus s) { SnapshotChanged?.Invoke(k, s); }
@@ -262,6 +267,62 @@ namespace SsmsIntelis.Host.Tests.Connections
                 while (sw.Elapsed < TimeSpan.FromSeconds(2) && tr.StatusFor("a").Kind != StatusKind.Ready) Thread.Sleep(20);
                 Assert.Equal(StatusKind.Ready, tr.StatusFor("a").Kind);
             }
+        }
+
+        [Fact]
+        public void IdleEvicted_Snapshot_HealsOnFocusTypingStatusAndRefresh()
+        {
+            // Owner repro 2026-12-29: the window kept its key, the service idle-evicted the snapshot, suggestions went empty
+            // and Refresh stayed "Loading" because the service had no state to reload.
+            var tr = Make();
+            tr.OnFacts(F("a", "S", "D"));
+            var key = tr.KeyFor("a");
+            Assert.Single(_gw.Activations);
+            _gw.Catalogs[key] = new FakeCatalog();
+            Assert.NotNull(tr.CatalogFor("a"));
+
+            // Same-key events while state exists: no activation.
+            for (int i = 0; i < 5; i++) { _t = _t.AddSeconds(10); tr.OnFacts(F("a", "S", "D", FactSource.ServiceEvent)); }
+            Assert.Single(_gw.Activations);
+
+            _gw.IdleEvict(key);
+            _t = _t.AddSeconds(10);
+            Assert.Null(tr.CatalogFor("a")); // typing heals
+            Assert.Equal(2, _gw.Activations.Count);
+            Assert.Null(tr.CatalogFor("a")); // state exists again: no repeat
+            Assert.Equal(2, _gw.Activations.Count);
+
+            _gw.IdleEvict(key);
+            tr.StatusFor("a"); // within 5 s of the last heal: throttled
+            Assert.Equal(2, _gw.Activations.Count);
+            _t = _t.AddSeconds(6);
+            tr.StatusFor("a"); // status bar poll heals
+            Assert.Equal(3, _gw.Activations.Count);
+
+            _gw.IdleEvict(key);
+            _t = _t.AddSeconds(6);
+            tr.OnFacts(F("a", "S", "D", FactSource.ServiceEvent)); // focus heals
+            Assert.Equal(4, _gw.Activations.Count);
+
+            _gw.IdleEvict(key);
+            tr.Refresh("a"); // refresh heals without throttle, then reloads
+            Assert.Equal(5, _gw.Activations.Count);
+            Assert.Single(_gw.Refreshes);
+            Assert.True(_gw.HasState(key));
+        }
+
+        [Fact]
+        public void Heal_FilteredKey_TriedOnceUntilKeyChanges()
+        {
+            var tr = Make();
+            _gw.Filtered = true;
+            tr.OnFacts(F("a", "S", "D"));
+            Assert.Single(_gw.Activations);
+            for (int i = 0; i < 5; i++) { _t = _t.AddSeconds(10); tr.CatalogFor("a"); tr.StatusFor("a"); }
+            Assert.Equal(2, _gw.Activations.Count); // one heal attempt, then it gives up
+            _t = _t.AddSeconds(10);
+            tr.OnFacts(F("a", "S", "E"));
+            Assert.Equal(3, _gw.Activations.Count);
         }
     }
 }

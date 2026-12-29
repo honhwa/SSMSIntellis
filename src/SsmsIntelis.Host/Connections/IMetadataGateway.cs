@@ -13,6 +13,8 @@ namespace SsmsIntelis.Host.Connections
     {
         /// <summary>Lock-free catalog read.</summary>
         ISchemaCatalog? TryGetCatalog(ConnectionKey key);
+        /// <summary>True while the service tracks the key (loading or loaded); false after eviction or before the first activation.</summary>
+        bool HasState(ConnectionKey key);
         /// <summary>Warm start and probe.</summary>
         void Activate(ConnectionKey key, Func<CancellationToken, Task<DbConnection>> factory);
         /// <summary>Manual refresh.</summary>
@@ -46,6 +48,8 @@ namespace SsmsIntelis.Host.Connections
         public bool PopupOpen { set { _svc.PopupOpen = value; } }
         /// <inheritdoc />
         public ISchemaCatalog? TryGetCatalog(ConnectionKey key) => _svc.TryGetCatalog(key);
+        /// <inheritdoc />
+        public bool HasState(ConnectionKey key) => _svc.HasState(key);
         /// <inheritdoc />
         public void Activate(ConnectionKey key, Func<CancellationToken, Task<DbConnection>> factory) => _svc.Activate(key, factory);
         /// <inheritdoc />

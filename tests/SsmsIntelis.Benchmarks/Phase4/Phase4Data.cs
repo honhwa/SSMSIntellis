@@ -126,6 +126,7 @@ namespace SsmsIntelis.Benchmarks.Phase4
             private readonly Dictionary<ConnectionKey, ISchemaCatalog> _map = new Dictionary<ConnectionKey, ISchemaCatalog>();
             public void Set(ConnectionKey k, ISchemaCatalog c) { _map[k] = c; }
             public ISchemaCatalog TryGetCatalog(ConnectionKey key) { _map.TryGetValue(key, out ISchemaCatalog c); return c; }
+            public bool HasState(ConnectionKey key) => true;
             public void Activate(ConnectionKey key, Func<CancellationToken, Task<DbConnection>> factory) { }
             public void Refresh(ConnectionKey key, bool force) { }
             public void Evict(ConnectionKey key) { }
