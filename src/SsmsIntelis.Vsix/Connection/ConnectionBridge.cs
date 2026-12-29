@@ -309,7 +309,9 @@ namespace SsmsIntelis.Vsix.Connection
             try
             {
                 if (!_byDocView.TryGetValue(docView, out ViewSession s)) return;
+                long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
                 Read(s, FactSource.EditorEvent, disconnect);
+                UiStallWatch.Check("connection-read", t0);
                 // After an execute the editor raises ConnectionChanged when it finishes (DoExecutionCompletedProcessing).
                 ExecutedBatch pending = Interlocked.Exchange(ref s.PendingBatch, null);
                 if (pending != null && !disconnect) NotifyExecutedLater(s, pending, 0);

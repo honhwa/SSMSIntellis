@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.16 (2026-12-29)
+
+### Changed
+- Freeze diagnostics: gaps over 2 minutes (sleep, lock) are no longer reported as `ui-stall`. Opening a query window, focus changes and connection reads now log `ui-slow` when SSMSIntellis's own part takes more than 50 ms.
+
 ## 0.0.15 (2026-12-28)
 
 ### Added

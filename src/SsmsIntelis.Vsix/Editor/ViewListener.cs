@@ -51,8 +51,10 @@ namespace SsmsIntelis.Vsix.Editor
                 if (IntelisRuntime.Broker == null) IntelisRuntime.Broker = Broker;
                 var wpf = Adapters?.GetWpfTextView(textViewAdapter);
                 if (wpf == null) return;
+                long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
                 if (SqlViewPredicate.IsSqlBuffer(Adapters, wpf.TextBuffer)) Register(textViewAdapter, wpf);
                 else ScheduleRecheck(textViewAdapter, wpf);
+                UiStallWatch.Check("view-created", t0);
             }
             catch (Exception ex)
             {
@@ -81,7 +83,9 @@ namespace SsmsIntelis.Vsix.Editor
                         if (SqlViewPredicate.IsSqlBuffer(Adapters, wpf.TextBuffer))
                         {
                             Log.Trace("view-registered-late\tafterMs=" + waited + "\tdocLen=" + wpf.TextBuffer.CurrentSnapshot.Length);
+                            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
                             Register(adapter, wpf);
+                            UiStallWatch.Check("view-registered", t0);
                             return;
                         }
                     }
@@ -123,7 +127,9 @@ namespace SsmsIntelis.Vsix.Editor
             try
             {
                 var s = ViewSession.Of(sender as ITextView);
+                long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
                 if (s != null) Connection.ConnectionBridge.Instance?.OnFocus(s);
+                UiStallWatch.Check("focus", t0);
             }
             catch (Exception ex)
             {

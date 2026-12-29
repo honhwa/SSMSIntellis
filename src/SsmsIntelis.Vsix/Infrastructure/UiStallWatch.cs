@@ -13,7 +13,16 @@ namespace SsmsIntelis.Vsix.Infrastructure
     internal static class UiStallWatch
     {
         private static readonly long StallTicks = Stopwatch.Frequency;
+        private static readonly long IdleTicks = Stopwatch.Frequency * 120;
+        private static readonly long SlowTicks = Stopwatch.Frequency / 20; // 50 ms
         private static DispatcherTimer _timer;
+
+        /// <summary>UI-thread work of ours that started at <paramref name="start"/>: logged when over 50 ms (name and ms only).</summary>
+        public static void Check(string op, long start)
+        {
+            long t = Stopwatch.GetTimestamp() - start;
+            if (t > SlowTicks) Log.Info("ui-slow\top=" + op + "\toursMs=" + (t * 1000 / Stopwatch.Frequency));
+        }
         private static long _last;
         private static int _gen2;
 
@@ -38,7 +47,8 @@ namespace SsmsIntelis.Vsix.Infrastructure
                 int gen2 = GC.CollectionCount(2);
                 int gcs = gen2 - _gen2;
                 _gen2 = gen2;
-                if (gap > StallTicks)
+                // Over 2 minutes is sleep, lock or a suspended session (seen: 20 min, 15 h), not a freeze.
+                if (gap > StallTicks && gap < IdleTicks)
                     Log.Info("ui-stall\tms=" + (gap * 1000 / Stopwatch.Frequency) + "\tgen2=" + gcs +
                              "\tmemMB=" + (GC.GetTotalMemory(false) / (1024 * 1024)));
             }
